@@ -6,6 +6,7 @@ import { Limiter } from '../server/chat/limits.mjs';
 import { encryptKB, decryptKB } from '../server/chat/kb-crypto.mjs';
 import { createIndex, tokenize } from '../server/chat/retrieval.mjs';
 import { loadConfig } from '../server/chat/config.mjs';
+import { buildSystemInstruction, buildUserTurn } from '../server/chat/prompt.mjs';
 
 const cfg = loadConfig({ CHAT_SECRET: 'x'.repeat(40), CHAT_DAILY_LIMIT: '3', CHAT_BURST_PER_MINUTE: '2', CHAT_IP_DAILY_LIMIT: '5' });
 
@@ -106,4 +107,18 @@ test('recuperación léxica encuentra el capítulo correcto', () => {
   assert.equal(ix.search('¿cómo funciona el contrato por AIU?', 1).chunks[0].ch, 7);
   assert.equal(ix.search('cotizaciones aprobadas', 1).chunks[0].ch, 6);
   assert.deepEqual(tokenize('Las cotizaciones del arquitecto'), ['cotiza', 'arquit']);
+});
+
+test('el mapa y los fragmentos citan la etiqueta impresa (7A), no el id interno', () => {
+  const kb = {
+    book: { title: 'Libro', author: 'Autor', collection: 'Col', volume: 'T1', edition: '2.ª', publisher: 'Ed' },
+    chapters: [
+      { n: 0, label: '', page: 11, title: 'Preliminares', summary: 'x' },
+      { n: 8, label: '7A', page: 71, title: 'El APU', summary: 'La receta de una unidad de obra.' },
+    ],
+    chunks: [{ id: 0, ch: 8, page: 72, text: 'Un APU es la receta de una sola unidad de obra.' }],
+  };
+  assert.match(buildSystemInstruction(kb), /- Capítulo 7A \(p\. 71\): El APU/);
+  const ix = createIndex(kb);
+  assert.match(buildUserTurn('¿qué es un APU?', kb.chunks, ix.chapters), /\[Capítulo 7A: El APU\]/);
 });

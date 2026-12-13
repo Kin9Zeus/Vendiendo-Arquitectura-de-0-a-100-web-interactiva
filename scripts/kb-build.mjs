@@ -3,6 +3,8 @@
  *   npm run kb:build   (extrae el PDF con kb_extract.py y luego ejecuta este script)
  *
  * - Lee .kb/chunks.json (texto del libro, solo local) y el mapa de capítulos de src/data/book.ts.
+ * - El id de capítulo (`n`) es el orden de aparición (0 = preliminares; 7A y 7B tienen el suyo);
+ *   `label` es la etiqueta impresa («6», «7A») que ve el lector y cita el modelo.
  * - Si hay GEMINI_API_KEY, añade embeddings (gemini-embedding-001, 768 dimensiones) para búsqueda semántica.
  * - Cifra todo con AES-256-GCM (KB_KEY) → server/data/kb.enc, que sí puede ir al repositorio.
  * - Si no existe .env, lo crea con KB_KEY y CHAT_SECRET aleatorios.
@@ -14,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { encryptKB, decryptKB, f32ToB64 } from '../server/chat/kb-crypto.mjs';
 import { embedDocuments } from '../server/chat/gemini.mjs';
 import { loadConfig } from '../server/chat/config.mjs';
-import { BOOK, CHAPTERS } from '../src/data/book.ts';
+import { BOOK, CHAPTERS, chapterLabel } from '../src/data/book.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHUNKS = `${ROOT}.kb/chunks.json`;
@@ -40,8 +42,8 @@ if (!existsSync(CHUNKS)) {
 }
 const chunks = JSON.parse(readFileSync(CHUNKS, 'utf8'));
 const chapters = [
-  { n: 0, page: 9, title: 'Preliminares: prólogo, prefacio, agradecimientos y nota del autor', slug: '', summary: 'Prólogo de Luis Felipe Cuartas Correa, prefacio, agradecimientos y la nota del autor sobre su infancia construyendo maquetas y el origen del libro.' },
-  ...CHAPTERS.map((c) => ({ n: c.n, page: c.page, title: c.title, slug: c.slug, summary: c.summary, byline: c.byline || '' })),
+  { n: 0, label: '', page: 11, title: 'Preliminares: prólogo, prefacio, agradecimientos y nota del autor', slug: '', summary: 'Prólogo de Luis Felipe Cuartas Correa, prefacio, agradecimientos y la nota del autor sobre su infancia construyendo maquetas y el origen del libro.' },
+  ...CHAPTERS.map((c, i) => ({ n: i + 1, label: chapterLabel(c).replace(/^0/, ''), page: c.page, title: c.title, slug: c.slug, summary: c.summary, byline: c.byline || '' })),
 ];
 const titleOf = new Map(chapters.map((c) => [c.n, c.title]));
 

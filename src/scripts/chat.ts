@@ -147,7 +147,8 @@ function sourcesRow(sources: Source[]) {
     a.href = `${BASE}/capitulos/${encodeURIComponent(s.slug)}`;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = `Cap. ${s.label ?? String(s.n).padStart(2, '0')}`;
+    const label = s.label ?? String(s.n);
+    a.textContent = `Cap. ${/^\d+$/.test(label) ? label.padStart(2, '0') : label}`;
     a.title = s.title;
     row.append(a);
   });

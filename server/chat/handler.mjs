@@ -130,7 +130,7 @@ export function createChat(env = process.env, deps = {}) {
         const lastUser = input.history.filter((t) => t.role === 'user').at(-1)?.text || '';
         const { chunks } = index.search(`${lastUser}\n${input.message}`, cfg.topK, queryVec);
         const sources = [...new Map(chunks.filter((c) => c.ch > 0).map((c) => [c.ch, index.chapters.get(c.ch)])).values()]
-          .slice(0, 4).map((c) => ({ n: c.n, title: c.title, slug: c.slug }));
+          .slice(0, 4).map((c) => ({ n: c.n, label: c.label ?? String(c.n), title: c.title, slug: c.slug }));
         send('meta', { sources, remaining: slot.remaining });
 
         const contents = [

@@ -1,14 +1,16 @@
 """Extrae y fragmenta el texto del libro para la base de conocimiento del asistente.
 
-Uso:  python -I scripts/kb_extract.py   (lo llama «npm run kb:build»)
-Entrada: recursos_iniciales/Vendiendo_arquitectura_de_0_a_100_FINAL.pdf (no se publica)
+Uso:  python scripts/kb_extract.py   (lo llama «npm run kb:build»)
+Entrada: recursos_iniciales/Vendiendo_arquitectura_de_0_a_100_ILUSTRADO_imprenta.pdf (2.ª edición; no se publica)
 Salida:  .kb/chunks.json (no se publica; contiene texto del libro)
 
-Cada fragmento lleva capítulo y página para que el asistente pueda citar la fuente.
+Cada fragmento lleva el id del capítulo (orden de aparición: 7A y 7B tienen el suyo) y la página,
+para que el asistente pueda citar la fuente. kb-build.mjs traduce ese id a la etiqueta impresa.
 """
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 try:
@@ -17,18 +19,19 @@ except ImportError:  # pragma: no cover
     import fitz
 
 ROOT = Path(__file__).resolve().parent.parent
-PDF = ROOT / "recursos_iniciales" / "Vendiendo_arquitectura_de_0_a_100_FINAL.pdf"
+PDF = ROOT / "recursos_iniciales" / "Vendiendo_arquitectura_de_0_a_100_ILUSTRADO_imprenta.pdf"
 OUT = ROOT / ".kb" / "chunks.json"
 
-# Página inicial (numeración impresa = página del PDF) de cada capítulo; 0 = preliminares.
+# (id de capítulo, página inicial). id 0 = preliminares. Orden de aparición en el libro:
+# 1…7 → caps. 1…7 · 8 → 7A · 9 → 7B · 10…21 → caps. 8…19  (debe coincidir con CHAPTERS de src/data/book.ts)
 CHAPTER_STARTS = [
-    (0, 3), (1, 19), (2, 21), (3, 23), (4, 33), (5, 35), (6, 39), (7, 47), (8, 57), (9, 97),
-    (10, 99), (11, 103), (12, 107), (13, 115), (14, 119), (15, 129), (16, 137), (17, 147),
-    (18, 155), (19, 195),
+    (0, 11), (1, 23), (2, 27), (3, 31), (4, 41), (5, 45), (6, 51), (7, 61), (8, 71), (9, 85), (10, 97),
+    (11, 137), (12, 157), (13, 161), (14, 167), (15, 177), (16, 181), (17, 191), (18, 199), (19, 209),
+    (20, 221), (21, 263),
 ]
+FIRST_PAGE, LAST_PAGE = 11, 271   # antes: portada, créditos, QR y índice · después: contraportada
 TARGET = 1100   # caracteres por fragmento (~280 tokens)
 OVERLAP = 180   # solape para no partir ideas
-RUNNING_HEADER = re.compile(r"^\s*Vendiendo arquitectura de 0 a 100_?\s*$")
 
 
 def chapter_for(page: int) -> int:
@@ -39,16 +42,33 @@ def chapter_for(page: int) -> int:
     return current
 
 
-PAGE_FOOTER = re.compile(r"(?:\n▪ ?)+\n[^\n]+\n\d{1,3}\s*$")   # «▪ ▪ título del capítulo / folio»
-SPACED_CAPS = re.compile(r"^\s*(?:[A-ZÁÉÍÓÚÑ0-9·] ){4,}[A-ZÁÉÍÓÚÑ0-9·]\s*$")  # rótulos «C O R T E  D E…»
+def spaced_caps(line: str) -> bool:
+    """Rótulos con las letras espaciadas: «C A P Í T U L O», «N U E V O  E N  E S TA  E D I C I Ó N»."""
+    toks = line.split()
+    return len(toks) >= 6 and sum(len(t) == 1 or t == "TA" for t in toks) / len(toks) >= 0.85 and line.upper() == line
+SOURCE_TAG = re.compile(r"^\s*Guía del diplomado, lámina \d+\s*$")
 
 
-def clean_page(text: str) -> str:
-    text = PAGE_FOOTER.sub("", "\n" + text.rstrip())
+def page_is_art(raw: str) -> bool:
+    """Pósters de apertura (con el crédito de YouTube) y páginas con el QR del asistente: no aportan contenido."""
+    return "YouTube, min" in raw or "¿Te quedó alguna duda?" in raw
+
+
+def running_titles(doc) -> set[str]:
+    """Encabezados corridos: la línea que precede al folio y se repite en muchas páginas."""
+    seen = Counter()
+    for i in range(FIRST_PAGE - 1, min(LAST_PAGE, doc.page_count)):
+        lines = [l.strip() for l in doc[i].get_text("text").splitlines() if l.strip()]
+        if len(lines) >= 2 and re.fullmatch(r"\d{1,3}", lines[-1]):
+            seen[lines[-2]] += 1
+    return {t for t, c in seen.items() if c >= 3 and len(t) < 90}
+
+
+def clean_page(text: str, headers: set[str]) -> str:
     lines = []
     for line in text.splitlines():
-        if RUNNING_HEADER.match(line) or re.fullmatch(r"\s*\d{1,3}\s*", line) or SPACED_CAPS.match(line):
-            continue  # encabezado corrido, folio y rótulos espaciados
+        if line.strip() in headers or re.fullmatch(r"\s*\d{1,3}\s*", line) or spaced_caps(line) or SOURCE_TAG.match(line):
+            continue  # encabezado corrido, folio, rótulos espaciados y fuentes de las láminas
         lines.append(line.rstrip())
     text = "\n".join(lines)
     text = re.sub("[‐­-]\n(?=[a-záéíóúñü])", "", text)   # palabras partidas por guion
@@ -85,13 +105,15 @@ def main() -> int:
         print(f"No se encuentra el PDF del libro: {PDF}", file=sys.stderr)
         return 1
     doc = fitz.open(PDF)
+    headers = running_titles(doc)
     by_chapter: dict[int, list[tuple[int, str]]] = {}
-    for i in range(2, doc.page_count):  # 1-2: portada y página falsa
-        page_no = i + 1
-        raw = doc[i].get_text("text")
-        if raw.count("....") > 6:
-            continue  # páginas de índice: el mapa de capítulos ya va aparte
-        text = clean_page(raw)
+    skipped = 0
+    for page_no in range(FIRST_PAGE, min(LAST_PAGE, doc.page_count) + 1):
+        raw = doc[page_no - 1].get_text("text")
+        if page_is_art(raw):
+            skipped += 1
+            continue
+        text = clean_page(raw, headers)
         if len(text) < 40:
             continue
         for para in re.split(r"\n\s*\n|\n(?=[▪•] )", text):
@@ -107,7 +129,7 @@ def main() -> int:
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     chars = sum(len(c["text"]) for c in out)
-    print(f"kb_extract: {len(out)} fragmentos · {chars:,} caracteres · {len(by_chapter)} secciones")
+    print(f"kb_extract: {len(out)} fragmentos · {chars:,} caracteres · {len(by_chapter)} secciones · {skipped} páginas de arte omitidas · {len(headers)} encabezados corridos")
     return 0
 
 
