@@ -56,8 +56,9 @@ function initHero() {
 /** 0 → 100: los edificios de la portada interior crecen uno tras otro con el scroll. */
 function initSkyline() {
   const sec = $('[data-skyline]');
-  const svg = sec && $<SVGSVGElement>('svg', sec);
+  const svg = sec && $<SVGSVGElement>('.skyline__svg', sec);
   if (!sec || !svg) return;
+  const art = $('.skyline__art', sec) ?? sec;
   const count = $('[data-sky-count]', sec);
   const bs = groups(svg, 'b', 11);
   const xs = groups(svg, 'x', 11);
@@ -67,11 +68,13 @@ function initSkyline() {
   if (base) gsap.set(base, { opacity: 0 });
   if (count) count.textContent = '000';
 
-  gsap.matchMedia().add({ desktop: '(min-width: 1024px)' }, (ctx) => {
+  // Ojo: con un objeto de condiciones, la función solo corre si alguna coincide; por eso hay también «mobile»
+  gsap.matchMedia().add({ desktop: '(min-width: 1024px)', mobile: '(max-width: 1023.98px)' }, (ctx) => {
     const desktop = Boolean(ctx.conditions?.desktop);
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: sec, start: desktop ? 'top top' : 'top 78%', end: desktop ? '+=170%' : 'bottom 72%',
+        // En móvil el dibujo va debajo del texto: se anima mientras él mismo está a la vista
+        trigger: desktop ? sec : art, start: desktop ? 'top top' : 'top 88%', end: desktop ? '+=170%' : 'bottom 45%',
         pin: desktop ? '.skyline__pin' : false, scrub: 0.8, anticipatePin: 1,
         onUpdate: (self) => { if (count) count.textContent = pad3(self.progress * 100); },
       },
@@ -97,6 +100,15 @@ function initPosters() {
     const avail = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - head.offsetHeight - (parseFloat(cs.rowGap) || 0) - spare;
     sec.style.setProperty('--poster-w', `${Math.max(150, Math.min(innerWidth * 0.26, 430, avail / 1.376))}px`);
   };
+  // Carrusel táctil (móvil y tablet vertical): cada póster crece y se enciende al llegar al centro
+  gsap.matchMedia().add('(max-width: 899.98px)', () => {
+    $$('.frases__item', track).forEach((item) => {
+      gsap.fromTo(item, { scale: 0.88, opacity: 0.45 }, {
+        scale: 1, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: item, scroller, horizontal: true, start: 'left 96%', end: 'left 52%', scrub: true },
+      });
+    });
+  });
   gsap.matchMedia().add('(min-width: 900px)', () => {
     sec.classList.add('is-pinned');
     fitCards();
@@ -127,7 +139,10 @@ function initStack() {
   cards.forEach((card, i) => {
     const next = cards[i + 1];
     if (!next) return;
-    gsap.to(card, { scale: 0.94, ease: 'none', scrollTrigger: { trigger: next, start: 'top 82%', end: 'top 22%', scrub: true } });
+    // Las páginas solo se apilan (sticky) desde 800 px; en móvil fluyen y no hay nada que hundir
+    gsap.matchMedia().add('(min-width: 800px)', () => {
+      gsap.to(card, { scale: 0.94, ease: 'none', scrollTrigger: { trigger: next, start: 'top 82%', end: 'top 22%', scrub: true } });
+    });
     const art = $('.stack__art', card);
     if (art) gsap.from(art, { yPercent: 12, rotate: i % 2 ? -9 : 9, scrollTrigger: { trigger: card, start: 'top 85%', end: 'top 35%', scrub: 0.6 } });
   });
@@ -136,7 +151,7 @@ function initStack() {
 /** La escalera de 0 a 100: los escalones suben, la figura trepa y el nivel activo se enciende. */
 function initStairs() {
   const sec = $('[data-stairs]');
-  const svg = sec && $<SVGSVGElement>('svg', sec);
+  const svg = sec && $<SVGSVGElement>('.stairs__svg', sec);
   if (!sec || !svg) return;
   const steps = groups(svg, 's', 10);
   const climber = group(svg, 'climber');
@@ -154,11 +169,12 @@ function initStairs() {
   };
   setLevel(0);
 
-  gsap.matchMedia().add({ desktop: '(min-width: 1024px)' }, (ctx) => {
+  gsap.matchMedia().add({ desktop: '(min-width: 1024px)', mobile: '(max-width: 1023.98px)' }, (ctx) => {
     const desktop = Boolean(ctx.conditions?.desktop);
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: sec, start: desktop ? 'top top' : 'top 70%', end: desktop ? '+=190%' : 'bottom 55%',
+        // En móvil el dibujo queda pegado arriba (sticky) mientras la lista de niveles pasa por debajo
+        trigger: sec, start: desktop ? 'top top' : 'top 25%', end: desktop ? '+=190%' : 'bottom 90%',
         pin: desktop ? '.stairs__pin' : false, scrub: 0.8, anticipatePin: 1,
         onUpdate: (self) => setLevel(self.progress),
       },
@@ -173,7 +189,7 @@ function initStairs() {
 /** La balanza del epígrafe se mece despacio; el epígrafe se enciende línea a línea. */
 function initBalance() {
   const sec = $('[data-balance]');
-  const svg = sec && $<SVGSVGElement>('svg', sec);
+  const svg = sec && $<SVGSVGElement>('.balance__svg', sec);
   if (!sec || !svg) return;
   const beam = group(svg, 'beam');
   const person = group(svg, 'person');

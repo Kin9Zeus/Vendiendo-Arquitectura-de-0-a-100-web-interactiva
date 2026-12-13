@@ -1,6 +1,6 @@
 {
   "name": "vendiendo-arquitectura-web",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "private": true,
   "description": "Sitio oficial del libro «Vendiendo arquitectura de 0 a 100» de Sebastián Arias Duque · Editorial UVA.",
   "type": "module",
@@ -12,7 +12,7 @@
     "build": "astro build && node scripts/precompress.mjs",
     "preview": "npm run build && node --env-file-if-exists=.env server.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
-    "assets": "python -W ignore scripts/book_extract.py && python -W ignore scripts/book_vectors.py && python -W ignore scripts/build_brand.py",
+    "assets": "python -W ignore scripts/book_extract.py && python -W ignore scripts/book_vectors.py && python -W ignore scripts/build_brand.py && python -W ignore scripts/build_icons.py",
     "kb:build": "python -W ignore scripts/kb_extract.py && node --env-file-if-exists=.env scripts/kb-build.mjs",
     "qr": "node scripts/qr.mjs",
     "test": "node --test \"test/*.test.mjs\""

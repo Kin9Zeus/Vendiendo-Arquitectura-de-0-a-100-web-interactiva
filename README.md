@@ -125,7 +125,7 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 | Recursos | Scripts en Python (PyMuPDF, Pillow, OpenCV) que extraen del PDF de imprenta las ilustraciones sin texto, los datos de cada póster (cita, resaltador, video) y las piezas vectoriales animables |
 
 ### Rendimiento
-- ~245 kB de HTML, CSS, JS y SVG con brotli (precomprimidos en el build: brotli 11 + gzip 9); la página de inicio pesa ~40 kB con brotli y las ilustraciones son WebP que se cargan al acercarse.
+- ~400 kB de HTML, CSS, JS y SVG con brotli (precomprimidos en el build: brotli 11 + gzip 9), de los cuales ~190 kB son los SVG de los pósters animados, que se cargan solo al acercarse (y no con «ahorro de datos»); la página de inicio pesa ~40 kB con brotli y el resto de ilustraciones son WebP.
 - Fuentes autoalojadas con métricas de respaldo ajustadas para evitar saltos de diseño.
 - Caché inmutable de un año para recursos con hash; HTML siempre revalidado.
 - Secciones fijadas solo en escritorio (`gsap.matchMedia`); en móvil las mismas historias se cuentan sin pin.
@@ -220,6 +220,7 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.1.0** | Dic 2026 | Favicon nuevo (la etiqueta lima de la portada, legible a 16 px). Auditoría de animaciones en móvil: el rascacielos y la escalera no se animaban en pantallas pequeñas (ahora el dibujo se anima mientras está a la vista y la escalera se queda pegada arriba). Nueve pósters con piezas móviles propias (balanza, regla, taza, nube, toro, contrato, cuchillo, megáfono, dados) y movimiento suave en el resto de ilustraciones. La portada del índice ya no se queda pegada. |
 | **2.0.2** | Dic 2026 | `/healthz` informa la versión desplegada (`ok 2.0.2`) para comprobar qué corre en producción. |
 | **2.0.1** | Dic 2026 | Base de conocimiento del asistente reconstruida con la 2.ª edición (273 fragmentos con embeddings, incluidos los capítulos 7A y 7B); los capítulos tienen un id propio y las respuestas citan la etiqueta impresa («cap. 7A»). Evaluación con la IA real: 20/20 casos. |
 | **2.0.0** | Dic 2026 | Rediseño total con la identidad de la 2.ª edición: portada viva, 27 pósters del libro con su cita y su video, rascacielos, escalera y balanza animados, índice impreso, capítulos 7A y 7B, 21 páginas de capítulo con su póster, libro 3D con la nueva cubierta y QR `va` que abre el chat general. |

@@ -217,19 +217,39 @@ function initToc() {
   const peek = $('[data-toc-peek]');
   if (!rows.length) return;
   if (peek && finePointer && motion) {
+    // Un solo detector sobre el documento: la portada aparece solo mientras el puntero está sobre una fila,
+    // y se esconde al salir, al hacer scroll bajo un puntero quieto, al perder el foco o salir de la ventana.
     const img = $<HTMLImageElement>('img', peek)!;
     const px = gsap.quickTo(peek, 'x', { duration: 0.35, ease: 'power3' });
     const py = gsap.quickTo(peek, 'y', { duration: 0.35, ease: 'power3' });
-    gsap.set(peek, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
-    rows.forEach((row) => {
-      row.addEventListener('pointerenter', (e) => {
-        img.src = row.dataset.thumb ?? '';
-        px(e.clientX + 120); py(e.clientY);
-        gsap.to(peek, { opacity: 1, scale: 1, rotation: -4, duration: 0.45, ease: 'back.out(1.7)' });
-      });
-      row.addEventListener('pointermove', (e) => { px(e.clientX + 120); py(e.clientY); });
-      row.addEventListener('pointerleave', () => gsap.to(peek, { opacity: 0, scale: 0.8, duration: 0.25 }));
-    });
+    gsap.set(peek, { xPercent: -50, yPercent: -50, x: 0, y: 0, opacity: 0, scale: 0.8 });
+    let current: HTMLElement | null = null;
+    let mx = -1, my = -1;
+    const hide = () => {
+      if (!current) return;
+      current = null;
+      gsap.to(peek, { opacity: 0, scale: 0.8, duration: 0.2, overwrite: 'auto' });
+    };
+    const show = (row: HTMLElement) => {
+      if (current === row) return;
+      current = row;
+      img.src = row.dataset.thumb ?? '';
+      gsap.to(peek, { opacity: 1, scale: 1, rotation: -4, duration: 0.4, ease: 'back.out(1.7)', overwrite: 'auto' });
+    };
+    const update = () => {
+      if (mx < 0) return;
+      const row = (document.elementFromPoint(mx, my) as Element | null)?.closest<HTMLElement>('[data-toc-row][data-thumb]') ?? null;
+      if (row) { show(row); px(mx + 120); py(my); } else hide();
+    };
+    addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      if (current || (e.target as Element).closest?.('[data-toc]')) update();
+    }, { passive: true });
+    addEventListener('scroll', update, { passive: true });
+    state.lenis?.on('scroll', update);
+    document.documentElement.addEventListener('mouseleave', hide);
+    addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', hide);
   }
   if (motion) {
     gsap.set(rows, { opacity: 0, y: 24 });
@@ -258,8 +278,6 @@ function initChapterPage() {
   }
   if (poster) {
     tl.from(poster, { y: 70, rotate: -5, opacity: 0, duration: 1.3 }, 0.15);
-    const art = $('.poster__art', poster);
-    if (art) gsap.fromTo(art, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: poster, start: 'top 85%', end: 'bottom 20%', scrub: 0.6 } });
   }
   $$('.pager__art').forEach((a) => {
     gsap.from(a, { yPercent: 25, rotate: 8, scrollTrigger: { trigger: a, start: 'top 100%', end: 'bottom 60%', scrub: 0.6 } });
@@ -319,6 +337,8 @@ async function boot() {
   initMarquee();
   initTilt();
   initToc();
+  // Ilustraciones vivas: pósters con piezas móviles y movimiento suave para el resto
+  if ($('[data-poster]') || $('.stack__art') || $('.assist__img')) import('./poster-life').then((m) => m.initPosterLife());
   initActiveLinks();
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

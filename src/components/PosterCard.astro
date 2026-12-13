@@ -16,7 +16,7 @@ const arts = import.meta.glob<{ default: ImageMetadata }>('../assets/art/posters
 const art = arts[`../assets/art/posters/${p.art}.webp`].default;
 ---
 
-<figure class:list={['poster', p.bg, `poster--${size}`]} data-poster>
+<figure class:list={['poster', p.bg, `poster--${size}`]} data-poster data-art={p.art}>
   <Image class="poster__art" src={art} alt="" widths={[360, 560, 820, 1100]} sizes={sizes} format="webp" quality={80} loading={loading} decoding="async" />
   <blockquote class="poster__quote">
     <p class="mk" data-mk>

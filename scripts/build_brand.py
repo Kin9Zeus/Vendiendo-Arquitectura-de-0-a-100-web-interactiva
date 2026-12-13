@@ -1,4 +1,4 @@
-"""Imagen social (og.jpg), iconos y favicon a partir de la portada de la 2.ª edición (PDF local).
+"""Imagen social (og.jpg) a partir de la portada de la 2.ª edición (PDF local). Los iconos van en build_icons.py.
 
 Uso:  python scripts/build_brand.py
 """
@@ -56,17 +56,6 @@ def main():
     d.rectangle([0, H - 12, W, H], fill=LIME)
     og.save(PUBLIC / "og.jpg", "JPEG", quality=88, optimize=True, progressive=True)
     print("og.jpg", og.size)
-
-    # Iconos: la «U» del logo UVA en blanco sobre el violeta del libro
-    logo = crop(cover, (355, 40, 420, 73), 20)       # logo completo (blanco sobre violeta)
-    for size, name in ((512, "icon-512"), (192, "icon-192"), (180, "icon-180"), (32, "icon-32")):
-        im = Image.new("RGB", (size, size), VIOLET)
-        w = int(size * 0.72)
-        lg = logo.resize((w, int(w * logo.height / logo.width)), Image.LANCZOS)
-        im.paste(lg, ((size - w) // 2, (size - lg.height) // 2))
-        im.save(PUBLIC / "icons" / f"{name}.png", optimize=True)
-    Image.open(PUBLIC / "icons" / "icon-32.png").save(PUBLIC / "favicon.ico", sizes=[(32, 32), (16, 16)])
-    print("iconos y favicon")
 
 
 if __name__ == "__main__":
