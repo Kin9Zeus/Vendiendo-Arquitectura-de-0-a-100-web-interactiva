@@ -1,12 +1,21 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Toc from '../components/Toc.astro';
 import Book3D from '../components/Book3D.astro';
+import PosterCard from '../components/PosterCard.astro';
+import cutout from '../assets/author-cutout.webp';
+import skylineRaw from '../assets/art/skyline.svg?raw';
+import stairsRaw from '../assets/art/stairs.svg?raw';
+import balanceRaw from '../assets/art/balance.svg?raw';
+import phoneArt from '../assets/art/extra-curso.webp';
+import houseArt from '../assets/art/extra-asistente.webp';
+import teamArt from '../assets/art/extra-equipo.webp';
 import Arrow from '../components/Arrow.astro';
-import ChapterList from '../components/ChapterList.astro';
-import authorImg from '../assets/author.jpg';
 import { SITE, CONTACT, whatsappLink, href } from '../config/site';
-import { BOOK, CHAPTERS, FINDINGS, LADDER, STATS, PEOPLE, AUTHOR_BIO, FAQ, chapterNum } from '../data/book';
+import { BOOK, CHAPTERS, FINDINGS, LADDER, STATS, PEOPLE, AUTHOR_BIO, FAQ, chapterLabel } from '../data/book';
+import { POSTERS, posterOf, chapterByKey } from '../data/posters';
 
 const site = Astro.site!;
 const url = (p: string) => new URL(p, site).href;
@@ -32,7 +41,7 @@ const schema = [
     about: ['Gestión de oficinas de arquitectura', 'Cotización de proyectos arquitectónicos', 'Mercadeo para arquitectos', 'Administración financiera', 'Inteligencia artificial aplicada a la arquitectura'],
     audience: { '@type': 'Audience', audienceType: 'Arquitectos, diseñadores, constructores y estudiantes' },
     contributor: PEOPLE.map((p) => ({ '@type': 'Person', name: p.name.replace('Arq. ', ''), description: p.role })),
-    hasPart: CHAPTERS.map((c) => ({ '@type': 'Chapter', position: c.n, name: c.title, pageStart: c.page, url: url(`/capitulos/${c.slug}`) })),
+    hasPart: CHAPTERS.map((c, i) => ({ '@type': 'Chapter', position: i + 1, name: c.title, pageStart: c.page, url: url(`/capitulos/${c.slug}`) })),
   },
   {
     '@context': 'https://schema.org',
@@ -53,234 +62,93 @@ const schema = [
   },
 ];
 
-const ASK_LIMIT = 25; // coincide con CHAT_DAILY_LIMIT por defecto
+const art = (svg: string, cls: string) => svg.replace('<svg ', `<svg class="${cls}" aria-hidden="true" focusable="false" `);
+const skyline = art(skylineRaw, 'skyline__svg');
+// La escalera: recorte del plano a la zona dibujada
+const stairs = art(stairsRaw.replace(/viewBox="[^"]*"/, 'viewBox="70 262 400 262"'), 'stairs__svg');
+const balance = art(balanceRaw, 'balance__svg');
+
+// Pósters de la galería (los de apertura de capítulo y los de preliminares con mejor ilustración)
+const FRASES = ['prologo', 'prefacio', 'agradecer', 'nota', '3', '4', '5', '7', '7B', '12', '14', '16', '17', '19', 'fin-1', 'fin-2'];
+const FRASES_LINK: Record<string, string> = Object.fromEntries(
+  FRASES.map((k) => [k, chapterByKey(k) ? `/capitulos/${chapterByKey(k)!.slug}` : '']),
+);
+const FRASES_LABEL: Record<string, string> = { prologo: 'Prólogo', prefacio: 'Prefacio', agradecer: 'Un agradecer…', nota: 'Nota del autor', 'fin-1': 'Cierre', 'fin-2': 'El final como inicio' };
+const STACK_BG = ['violet', 'blue', 'red', 'green', 'pink', 'violet', 'blue', 'red', 'green'];
+const stackArts = import.meta.glob<{ default: ImageMetadata }>('../assets/art/posters/*.webp', { eager: true });
+const artOf = (key: string) => stackArts[`../assets/art/posters/${POSTERS[key].art}.webp`].default;
 const ASK_EXAMPLES = [
   '¿Cuánto propone el libro cobrar por metro cuadrado de diseño?',
   '¿Qué diferencia hay entre un contrato por AIU y uno de administración delegada?',
   '¿Cómo limitar las correcciones sin perder al cliente?',
-  '¿Qué son los niveles LOD y cuál recomienda el libro entregar?',
+  '¿Qué es un acta de corte y cómo se paga con ella a un contratista?',
 ];
-
-const manifesto = [
-  'La academia nos entrena para diseñar, para entender la norma, para conceptualizar un edificio.',
-  'Pero el día que abrimos una oficina descubrimos que eso no basta:',
-  'hay que cotizar, convencer, cobrar, sostener una nómina y sobrevivir a un mercado hostil, competido y en ocasiones mezquino.',
-  'Ese eslabón perdido de la profesión —cómo venderla— es el tema de este libro.',
-];
-
-// Escalera isométrica (capítulo 17)
-const bars = LADDER.map((l, i) => {
-  const x = 30 + i * 92;
-  const y = 372;
-  const h = 26 + l.level * 2.7;
-  const p = (dx: number, dy: number) => `${x + dx},${y + dy}`;
-  const t = (dx: number, dy: number) => `${x + dx},${y + dy - h}`;
-  return {
-    level: l.level,
-    left: [p(0, 0), p(40, 20), t(40, 20), t(0, 0)].join(' '),
-    right: [p(40, 20), p(80, 0), t(80, 0), t(40, 20)].join(' '),
-    top: [t(0, 0), t(40, 20), t(80, 0), t(40, -20)].join(' '),
-    lx: x + 40,
-    ly: y + 52,
-  };
-});
-
-const glyphs: Record<string, string> = {
-  Marca: '<rect x="50" y="18" width="84" height="84"/><rect x="72" y="40" width="40" height="40"/><path class="dim" d="M40 18v84M150 40v40"/><path d="M36 18h8M36 102h8M146 40h8M146 80h8"/>',
-  'Cotización': '<path d="M58 10h64l20 20v84H58z"/><path d="M122 10v20h20"/><path d="M72 46h52M72 58h40M72 70h46"/><rect x="72" y="84" width="40" height="14"/><path class="dim" d="M150 84v14"/>',
-  Entrega: '<path d="M40 86l58-24 62 24-60 26z"/><path d="M40 66l58-24 62 24-60 26z"/><path d="M40 46l58-24 62 24-60 26z"/><path class="dim" d="M24 46v40"/>',
-  'Visualización': '<path d="M26 60L120 22v76z"/><rect x="120" y="22" width="52" height="76"/><circle cx="26" cy="60" r="4"/><path class="dim" d="M26 60h146"/>',
-  Venta: '<path d="M24 22l70 38M24 98l70-38M24 60h70"/><circle cx="118" cy="60" r="22"/><circle cx="118" cy="60" r="6"/><path class="dim" d="M150 60h30"/>',
-  Creencias: '<path class="dim" d="M70 60a36 36 0 1 0 0-.1"/><path d="M106 60c26 0 30-34 70-34"/><path d="M168 18l8 8-8 8"/><circle cx="70" cy="60" r="5"/>',
-  'Decisión': '<path d="M100 14l-34 92M100 14l34 92"/><circle cx="100" cy="14" r="5"/><path d="M60 92a52 52 0 0 0 80 0"/><path class="dim" d="M66 106h68"/>',
-};
 ---
 
-<Base preloader schema={schema}>
-  <!-- HERO ------------------------------------------------------------ -->
-  <section class="hero" id="inicio" aria-labelledby="hero-title" data-hero>
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <p>
-          <span class="hero__author" data-hero-kicker>{BOOK.author}</span>
-          <span class="hero__series" data-hero-kicker>{BOOK.collection} · {BOOK.volume} · {BOOK.edition}</span>
-        </p>
-        <h1 class="hero__title" id="hero-title">
-          <span class="line-mask"><span class="l" data-hero-line>Vendiendo</span></span>
-          <span class="line-mask"><span class="l" data-hero-line>arquitectura</span></span>
-          <span class="line-mask"><span class="l l--light" data-hero-line>de 0 a 100<span class="caret" aria-hidden="true"></span></span></span>
-        </h1>
-        <p class="lead hero__tagline" data-hero-fade>{SITE.tagline}</p>
-        <div class="hero__ctas" data-hero-fade>
-          <a class="btn" href={whatsappLink()} target="_blank" rel="noopener" data-magnetic>
-            Quiero el libro <Arrow />
-          </a>
-          <a class="btn btn--ghost" href="#indice">Ver el índice</a>
-        </div>
-      </div>
-      <div class="hero__visual" aria-hidden="false">
-        <span class="hero__ghost" aria-hidden="true" data-hero-ghost>100</span>
-        <svg class="hero__circle" viewBox="0 0 100 100" aria-hidden="true" data-hero-circle><circle cx="50" cy="50" r="49" /></svg>
-        <div data-hero-book>
-          <Book3D priority id="hero-book" />
-        </div>
-      </div>
-    </div>
-    <div class="wrap hero__meta">
-      <span class="scroll-cue"><i></i> Desliza · empieza en 0</span>
-      <span class="hero__coords mono">4°48′48″ N · 75°41′46″ O — Pereira</span>
-    </div>
-  </section>
+<Base description={SITE.description} path="/" schema={schema} preloader>
+  <Hero />
 
-  <!-- MANIFIESTO -------------------------------------------------------- -->
-  <section class="section manifesto" id="manifiesto" aria-labelledby="manifiesto-title" data-manifesto>
-    <div class="manifesto__pin">
-      <div class="wrap manifesto__grid" data-fit>
-        <div>
-          <p class="eyebrow">Contraportada</p>
-          <h2 class="manifesto__title" id="manifiesto-title">Nadie nos enseñó a vender arquitectura.</h2>
-          <p class="manifesto__text" data-words>
-            {manifesto.join(' ')}
-          </p>
-          <p class="lead muted manifesto__note">No es un manual de éxito lleno de aire: es la recopilación cruda de los aciertos y las fallas de una década consolidando una oficina en Colombia.</p>
-        </div>
-        <div class="manifesto__visual">
-          <Book3D id="manifesto-book" label="Contraportada del libro" />
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="marquee bg-lime" aria-hidden="true">
+    <div class="marquee__in"><div class="marquee__track">
+      {[0, 1].map(() => (
+        <Fragment>
+          <span>Cotizar</span><i>_</i><span>Cobrar</span><i>_</i><span>Construir</span><i>_</i><span>sin regalar el trabajo</span><i>_</i>
+        </Fragment>
+      ))}
+    </div></div>
+  </div>
 
-  <!-- LO QUE ENCONTRARÁS ------------------------------------------------ -->
-  <section class="section findings" id="contenido" aria-labelledby="contenido-title" data-findings>
-    <div class="findings__pin">
-      <div class="wrap">
-        <div class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">En sus páginas</p>
-            <h2 class="h-section" id="contenido-title" data-split>Lo que encontrarás<span class="caret" aria-hidden="true"></span></h2>
-          </div>
-          <p class="lead muted">Siete temas que la universidad no enseña y que deciden si una oficina sobrevive. Cada uno remite al capítulo donde se desarrolla.</p>
-        </div>
-      </div>
-      <div class="wrap findings__viewport">
-        <ul class="findings__track" role="list" data-findings-track>
-          {FINDINGS.map((f) => {
-            const ch = CHAPTERS.find((c) => c.n === f.ch)!;
-            return (
-              <li>
-                <a class="card" href={href(`/capitulos/${ch.slug}`)} data-card>
-                  <span class="card__corner card__corner--tl" aria-hidden="true"></span>
-                  <span class="card__corner card__corner--br" aria-hidden="true"></span>
-                  <span class="card__top"><b>{f.k}</b><span>Cap. {chapterNum(f.ch)}</span></span>
-                  <svg class="card__glyph" viewBox="0 0 200 120" aria-hidden="true" preserveAspectRatio="xMidYMid meet" set:html={glyphs[f.k]} />
-                  <h3>{f.t}</h3>
-                  <p>{f.d}</p>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <div class="findings__progress" aria-hidden="true"><i data-findings-progress></i></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ESCALERA 0 → 100 --------------------------------------------------- -->
-  <section class="section ladder" id="escalera" aria-labelledby="escalera-title" data-ladder>
-    <div class="ladder__pin">
-      <div class="wrap" data-fit>
-        <div class="ladder__grid">
-          <div class="ladder__head">
-            <p class="eyebrow">Nuevo en esta edición · Cap. 17</p>
-            <h2 class="h-section" id="escalera-title">Facturar <span class="light">no es</span> ganar</h2>
-            <p class="lead muted">El orden financiero se construye por escalones que no se pueden saltar. ¿En cuál está tu oficina?</p>
-          </div>
-          <ol class="ladder__levels" data-ladder-levels>
-            {LADDER.map((l) => (
-              <li class="ladder__level" data-level={l.level}>
-                <b>{String(l.level).padStart(3, '0')}</b>
-                <div><h3>{l.title}</h3><p>{l.d}</p></div>
-              </li>
+  <!-- 0 → 100: la ciudad que crece -->
+  <section class="skyline bg-white grid-bg" id="libro" data-skyline aria-labelledby="libro-title">
+    <div class="skyline__pin">
+      <div class="wrap skyline__grid">
+        <div class="skyline__copy">
+          <p class="eyebrow">{BOOK.collection} · {BOOK.volume}</p>
+          <h2 class="mk skyline__title" id="libro-title" data-mk>
+            <span class="mk__l k-yellow in-0"><span>Vendiendo</span></span>
+            <span class="mk__l k-yellow in-1"><span>arquitectura</span></span>
+            <span class="mk__l k-red in-0"><span>de 0 a 100<span class="us">_</span></span></span>
+          </h2>
+          <p class="lede skyline__lede">Estrategias reales en un mundo y gremio que se sofoca económicamente por no tener un método.</p>
+          <p class="skyline__txt">No es un libro de éxito lleno de aire y poco contenido: es la recopilación cruda de los aciertos y las fallas de quien consolidó una oficina de arquitectura y vio quebrar otras desde adentro.</p>
+          <dl class="stats">
+            {STATS.map((s) => (
+              <div class="stats__i">
+                <dt><span data-count={s.value} data-suffix={s.suffix}>{s.value.toLocaleString('es-CO')}{s.suffix}</span></dt>
+                <dd><b>{s.label}</b><span>{s.note}</span></dd>
+              </div>
             ))}
-          </ol>
-          <div class="ladder__visual" data-ladder-visual>
-            <div class="ladder__readout" aria-hidden="true"><span data-ladder-readout>000</span><span class="caret"></span></div>
-            <svg class="ladder__svg" viewBox="0 0 520 440" role="img" aria-label="Escalera financiera de cinco niveles: 0, 25, 50, 75 y 100" data-ladder-svg>
-              {bars.map((b) => (
-                <g class="bar" data-bar={b.level}>
-                  <polygon class="face-l" points={b.left} />
-                  <polygon class="face-r" points={b.right} />
-                  <polygon class="face-top" points={b.top} />
-                  <polygon class="edge" points={b.left} />
-                  <polygon class="edge" points={b.right} />
-                  <polygon class="edge" points={b.top} />
-                </g>
-              ))}
-              {bars.map((b) => <text x={b.lx} y={b.ly} text-anchor="middle">{b.level}</text>)}
-            </svg>
-            <p class="ladder__src">Ilustración basada en «La escalera financiera de 0 a 100», capítulo 17, por Davidsson Gonzalez.</p>
-          </div>
+          </dl>
+        </div>
+        <div class="skyline__art">
+          <div class="skyline__frame" set:html={skyline} />
+          <p class="skyline__count" aria-hidden="true"><span data-sky-count>100</span><small>de 100</small></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- COTAS ------------------------------------------------------------ -->
-  <section class="section" aria-labelledby="cifras-title">
-    <div class="wrap">
-      <h2 class="sr-only" id="cifras-title">El libro en cifras</h2>
-      <ul class="dims" role="list">
-        {STATS.map((s) => (
-          <li class="dim" data-dim>
-            <div class="dim__line" aria-hidden="true"><i></i></div>
-            <p class="dim__value"><span data-count={s.value}>{s.value.toLocaleString('es-CO')}</span>{s.suffix}</p>
-            <p class="dim__label">{s.label}</p>
-            <p class="dim__note">{s.note}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- ÍNDICE (papel) -------------------------------------------------- -->
-  <section class="section toc-section" id="indice" aria-labelledby="indice-title" data-paper>
-    <div class="wrap">
-      <div class="section-head section-head--split">
+  <!-- Frases: los pósters del libro -->
+  <section class="frases bg-ink" id="frases" data-posters aria-labelledby="frases-title">
+    <div class="frases__pin">
+      <header class="wrap frases__head">
         <div>
-          <p class="eyebrow">Abre el libro</p>
-          <h2 class="h-section toc__title" id="indice-title" data-split>Índice<span class="caret" aria-hidden="true"></span></h2>
+          <p class="eyebrow">Del libro y de los videos de Sebastián</p>
+          <h2 class="mk frases__title" id="frases-title" data-mk>
+            <span class="mk__l k-white in-0"><span>Frases que</span></span>
+            <span class="mk__l k-red in-1"><span>cuestan plata<span class="us">_</span></span></span>
+          </h2>
         </div>
-        <p class="lead muted" data-reveal>Diecinueve capítulos ordenados como se construye una oficina: primero la cabeza, luego la empresa, después el cliente y al final el dinero.</p>
-      </div>
-      <ChapterList chapters={CHAPTERS} />
-    </div>
-  </section>
-
-  <!-- ASISTENTE ------------------------------------------------------- -->
-  <section class="section ask" id="asistente" aria-labelledby="asistente-title">
-    <div class="wrap ask__grid">
-      <div>
-        <p class="eyebrow">Nuevo · Asistente con IA</p>
-        <h2 class="h-section" id="asistente-title" data-split>Pregúntale <span class="light">al libro</span><span class="caret" aria-hidden="true"></span></h2>
-        <p class="lead muted" data-reveal>¿Te quedó una duda sobre cotizar, contratos o finanzas? Un asistente que solo conoce este libro te explica sus ideas, te dice en qué capítulo están y cómo se conectan.</p>
-        <ul class="ask__facts" role="list" data-reveal>
-          <li>Responde solo sobre el libro</li>
-          <li>Solo texto</li>
-          <li>Se borra al cerrar la página</li>
-          <li>{ASK_LIMIT} preguntas al día</li>
-        </ul>
-        <button class="btn ask__open" type="button" data-chat-open data-magnetic>Abrir el asistente <Arrow /></button>
-      </div>
-      <div>
-        <p class="eyebrow eyebrow--plain">Empieza con una de estas</p>
-        <ul class="ask__list" role="list">
-          {ASK_EXAMPLES.map((q, i) => (
-            <li data-reveal>
-              <button class="ask__q" type="button" data-chat-ask={q}>
-                <b>{String(i + 1).padStart(2, '0')}</b><span>{q}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-              </button>
+        <p class="lede">Cada capítulo abre con un póster. Toca el ▶ para verlo en el momento exacto del video.</p>
+      </header>
+      <div class="frases__scroller" data-scroller>
+        <ul class="frases__track" data-track role="list">
+          {FRASES.map((k, i) => (
+            <li class="frases__item">
+              <PosterCard posterKey={k} size="md" loading={i < 3 ? 'eager' : 'lazy'} sizes="(min-width: 900px) 30vw, 78vw" />
+              {FRASES_LINK[k]
+                ? <a class="frases__cap" href={href(FRASES_LINK[k])}>Capítulo {chapterLabel(chapterByKey(k)!).replace(/^0/, '')} <Arrow /></a>
+                : <span class="frases__cap frases__cap--plain">{FRASES_LABEL[k]}</span>}
             </li>
           ))}
         </ul>
@@ -288,95 +156,182 @@ const glyphs: Record<string, string> = {
     </div>
   </section>
 
-  <!-- AUTOR ------------------------------------------------------------ -->
-  <section class="section" id="autor" aria-labelledby="autor-title" data-dark>
-    <div class="wrap author__grid">
-      <figure class="author__figure" data-author-figure>
-        <Image src={authorImg} alt={`Retrato de ${BOOK.author} con casco de obra`} widths={[420, 640, 900]} sizes="(min-width: 1024px) 40vw, 92vw" format="webp" quality={78} />
-        <svg class="author__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.5" y="0.5" width="99" height="99" data-author-frame /></svg>
-        <figcaption class="author__caption"><span>Pereira, Colombia</span><span>UVA Arquitectura · 2016</span></figcaption>
-      </figure>
-      <div>
-        <p class="eyebrow">Sobre el autor</p>
-        <h2 class="author__name" id="autor-title" data-split>{BOOK.author}</h2>
-        <p class="author__role">{BOOK.authorRole}</p>
-        <div class="author__bio">
-          {AUTHOR_BIO.map((p) => <p data-reveal>{p}</p>)}
+  <!-- Lo que encontrarás: páginas que se apilan -->
+  <section class="stack-sec bg-yellow" id="contenido" aria-labelledby="contenido-title">
+    <div class="wrap">
+      <header class="stack__head">
+        <p class="eyebrow">Lo que encontrarás</p>
+        <h2 class="mk" id="contenido-title" data-mk>
+          <span class="mk__l k-black in-0"><span>Lo que nunca</span></span>
+          <span class="mk__l k-red in-1"><span>nadie nos contó<span class="us">_</span></span></span>
+        </h2>
+      </header>
+      <ol class="stack" data-stack>
+        {FINDINGS.map((f, i) => {
+          const ch = chapterByKey(f.ch)!;
+          return (
+            <li class:list={['stack__card', `bg-${STACK_BG[i % STACK_BG.length]}`]} data-card>
+              <div class="stack__txt">
+                <p class="stack__num" aria-hidden="true">{chapterLabel(ch).replace(/^0/, '')}</p>
+                <p class="eyebrow">{f.k}{ch.isNew ? ' · Nuevo' : ''}</p>
+                <h3 class="stack__t display">{f.t}</h3>
+                <p class="stack__d">{f.d}</p>
+                <a class="btn btn--lime" href={href(`/capitulos/${ch.slug}`)}>Capítulo {chapterLabel(ch).replace(/^0/, '')} <Arrow /></a>
+              </div>
+              <Image class="stack__art" src={artOf(f.ch)} alt="" width={460} format="webp" quality={72} loading="lazy" />
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- La escalera financiera -->
+  <section class="stairs bg-red grid-bg" id="escalera" data-stairs aria-labelledby="escalera-title">
+    <div class="stairs__pin">
+      <div class="wrap stairs__grid">
+        <div class="stairs__copy">
+          <p class="eyebrow">Capítulo 17 · Facturar no es ganar</p>
+          <h2 class="mk stairs__title" id="escalera-title" data-mk>
+            <span class="mk__l k-cream in-0"><span>La escalera</span></span>
+            <span class="mk__l k-black in-1"><span>de 0 a 100<span class="us">_</span></span></span>
+          </h2>
+          <ol class="levels" data-levels>
+            {LADDER.map((l) => (
+              <li class="levels__i" data-level>
+                <span class="levels__n">{l.level}</span>
+                <div><h3>{l.title}</h3><p>{l.d}</p></div>
+              </li>
+            ))}
+          </ol>
+          <a class="btn btn--white" href={href('/capitulos/facturar-no-es-ganar')}>Leer el capítulo <Arrow /></a>
         </div>
-        <blockquote class="author__quote" data-reveal>«{BOOK.motto}»</blockquote>
-        <ul class="people" role="list" aria-label="Colaboradores del libro">
-          {PEOPLE.map((p) => <li data-reveal><b>{p.name}</b><span>{p.role} — {p.org}</span></li>)}
+        <div class="stairs__art">
+          <div class="stairs__frame" set:html={stairs} />
+          <p class="stairs__count" aria-hidden="true"><span data-stairs-count>000</span><small>/100</small></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Epígrafe: la balanza -->
+  <section class="balance bg-ink grid-bg" data-balance aria-label="Epígrafe del libro">
+    <div class="wrap balance__grid">
+      <blockquote class="balance__q serif">
+        <p>Bendita neutralidad ante el elogio y la crítica.</p>
+      </blockquote>
+      <div class="balance__art" set:html={balance} />
+    </div>
+  </section>
+
+  <!-- El asistente -->
+  <section class="assist bg-blue" id="asistente" aria-labelledby="asistente-title">
+    <div class="wrap assist__grid">
+      <div class="assist__copy">
+        <p class="eyebrow">UVA · Asistente del libro</p>
+        <h2 class="mk assist__title" id="asistente-title" data-mk>
+          <span class="mk__l k-white in-0"><span>Este libro</span></span>
+          <span class="mk__l k-yellow in-1"><span>también responde<span class="us">_</span></span></span>
+        </h2>
+        <p class="assist__p">Al final de cada capítulo encontrarás un código QR. Escanéalo con la cámara de tu celular y llegarás a una web de UVA donde un agente de inteligencia artificial te ayuda a resolver dudas sobre ese capítulo y sobre el libro en general.</p>
+        <p class="assist__sub">Responde solo con lo que dice el libro · Sin archivos ni imágenes · Tu conversación no se guarda.</p>
+        <ul class="chips" role="list">
+          {ASK_EXAMPLES.map((q) => <li><button class="chip" type="button" data-chat-ask={q}>{q}</button></li>)}
+        </ul>
+        <button class="btn btn--lime" type="button" data-chat-open>Pregúntale al libro <Arrow /></button>
+      </div>
+      <div class="assist__art">
+        <div class="chatmock" aria-hidden="true">
+          <p class="chatmock__q" data-mock-q>¿Cómo cotizo para que me aprueben?</p>
+          <p class="chatmock__a" data-mock-a>Según el capítulo 6, empieza por una propuesta escrita con alcance, entregables y honorarios claros…</p>
+        </div>
+        <Image class="assist__img" src={houseArt} alt="" width={640} format="webp" quality={82} loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Índice -->
+  <section class="section bg-white grid-bg" id="indice" aria-labelledby="indice-title">
+    <div class="wrap">
+      <div class="idx-head">
+        <h2 class="display h2" id="indice-title">Índice<span class="us" aria-hidden="true">_</span></h2>
+        <p class="lede">Veintiún capítulos, {BOOK.pages} páginas. Pasa el cursor por uno y asoma su póster.</p>
+      </div>
+      <Toc chapters={CHAPTERS} />
+      <p class="idx-more"><a class="link-arrow" href={href('/capitulos')}>Ver el índice con resúmenes <Arrow /></a></p>
+    </div>
+  </section>
+
+  <!-- El autor -->
+  <section class="author bg-lime" id="autor" aria-labelledby="autor-title">
+    <div class="wrap author__grid">
+      <div class="author__photo">
+        <Image src={cutout} alt="Retrato de Sebastián Arias Duque con casco de obra" widths={[360, 560, 760]} sizes="(min-width: 900px) 34vw, 80vw" format="webp" quality={80} loading="lazy" />
+        <p class="author__tag" aria-hidden="true">«Este fue mi secreto.»</p>
+      </div>
+      <div class="author__copy">
+        <p class="eyebrow">El autor</p>
+        <h2 class="display h2" id="autor-title">Sebastián Arias Duque<span class="us" aria-hidden="true">_</span></h2>
+        <p class="author__role">{BOOK.authorRole}</p>
+        <div class="prose">
+          {AUTHOR_BIO.map((p) => <p>{p}</p>)}
+        </div>
+        <h3 class="eyebrow author__ppl-t">Con voces invitadas</h3>
+        <ul class="people" role="list">
+          {PEOPLE.map((p) => <li><b>{p.name}</b><span>{p.role}</span><small>{p.org}</small></li>)}
         </ul>
       </div>
     </div>
+    <Image class="author__team" src={teamArt} alt="" width={900} format="webp" quality={78} loading="lazy" />
   </section>
 
-  <!-- PRÓLOGO --------------------------------------------------------- -->
-  <section class="section prologue" aria-label="Fragmento del prólogo">
-    <div class="wrap">
-      <p class="eyebrow">Del prólogo</p>
-      <figure>
-        <blockquote data-split-lines>Este libro es un recordatorio de que, como arquitectos, hacemos realidad los sueños.</blockquote>
-        <figcaption data-reveal><b>Arq. Luis Felipe Cuartas Correa</b> · Director general, ESA Arquitectura</figcaption>
-      </figure>
+  <!-- Curso incluido -->
+  <section class="course bg-cream" id="curso" aria-labelledby="curso-title">
+    <div class="wrap course__grid">
+      <div class="course__copy">
+        <p class="eyebrow">UVA Academia</p>
+        <h2 class="display h2" id="curso-title">Cursos incluidos con tu libro<span class="us" aria-hidden="true">_</span></h2>
+        <p class="course__p">Cada ejemplar trae un código QR en sus primeras páginas. Escanéalo y accede sin costo al <b>Curso de Redes Sociales, Mercadeo e Instagram para Arquitectos</b> de UVA Academia. Regístrate con tu correo y empieza a tu ritmo.</p>
+        <p class="course__note">El acceso es solo para quien tiene el libro impreso: el código está dentro.</p>
+      </div>
+      <Image class="course__art" src={phoneArt} alt="" width={720} format="webp" quality={82} loading="lazy" />
     </div>
   </section>
 
-  <!-- CURSO INCLUIDO --------------------------------------------------- -->
-  <section class="section" id="curso" aria-labelledby="curso-title">
-    <div class="wrap course">
-      <div>
-        <p class="eyebrow">Bonus con tu ejemplar</p>
-        <h2 class="h-section" id="curso-title" data-split>Un curso <span class="light">incluido</span></h2>
-        <p class="lead muted" data-reveal>Dentro del libro hay un código QR. Escanéalo, regístrate con tu correo y empieza a tu ritmo, sin costo.</p>
-      </div>
-      <div class="course__box" data-course>
-        <div class="course__head">Incluye acceso gratuito</div>
-        <div class="course__body">
-          <h3>Curso de Redes Sociales, Mercadeo e Instagram para Arquitectos</h3>
-          <span class="tag">UVA Academia</span>
-          <small>Escanea el QR en el interior del libro</small>
+  <!-- Ficha y compra -->
+  <section class="buy bg-pink" id="comprar" aria-labelledby="comprar-title">
+    <div class="wrap buy__grid">
+      <div class="buy__book"><Book3D /></div>
+      <div class="buy__copy">
+        <p class="eyebrow">Ficha del libro</p>
+        <h2 class="mk" id="comprar-title" data-mk>
+          <span class="mk__l k-black in-0"><span>Pídelo por</span></span>
+          <span class="mk__l k-lime in-1"><span>WhatsApp<span class="us">_</span></span></span>
+        </h2>
+        <dl class="spec">
+          <div><dt>Título</dt><dd>{BOOK.title}</dd></div>
+          <div><dt>Colección</dt><dd>{BOOK.collection} · {BOOK.volume}</dd></div>
+          <div><dt>Edición</dt><dd>{BOOK.edition} · {BOOK.secondEdition}</dd></div>
+          <div><dt>Formato</dt><dd>{BOOK.format} · {BOOK.size} · {BOOK.pages} páginas</dd></div>
+          <div><dt>Editorial</dt><dd>{BOOK.publisher} · {BOOK.city}</dd></div>
+          <div><dt>ISBN</dt><dd>{BOOK.isbn ?? 'Por asignar'}</dd></div>
+        </dl>
+        <div class="buy__cta">
+          <a class="btn btn--ink" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro <Arrow /></a>
+          <a class="btn btn--white" href={CONTACT.web} target="_blank" rel="noopener">UVA Arquitectura</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FICHA ------------------------------------------------------------ -->
-  <section class="section" id="ficha" aria-labelledby="ficha-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Ficha técnica</p>
-        <h2 class="h-section" id="ficha-title" data-split>El objeto<span class="caret" aria-hidden="true"></span></h2>
-      </div>
-      <dl class="titleblock" data-reveal>
-        <div class="wide"><dt>Título</dt><dd>{BOOK.title}</dd></div>
-        <div class="wide"><dt>Autor</dt><dd>{BOOK.author}</dd></div>
-        <div><dt>Colección</dt><dd>{BOOK.collection} · {BOOK.volume}</dd></div>
-        <div><dt>Edición</dt><dd>{BOOK.edition}</dd></div>
-        <div><dt>Editorial</dt><dd>{BOOK.publisher}</dd></div>
-        <div><dt>Páginas</dt><dd>{BOOK.pages}</dd></div>
-        <div><dt>Formato</dt><dd>{BOOK.format}</dd></div>
-        <div><dt>Medidas</dt><dd>{BOOK.size}</dd></div>
-        <div><dt>ISBN</dt><dd>{BOOK.isbn ?? 'Por asignar'}</dd></div>
-        <div><dt>Impreso en</dt><dd>Colombia</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- PREGUNTAS -------------------------------------------------------- -->
-  <section class="section" id="preguntas" aria-labelledby="preguntas-title">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 class="h-section" id="preguntas-title" data-split>Antes de pedirlo</h2>
-        </div>
-        <p class="lead muted" data-reveal>¿Otra duda? Escríbenos a <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.</p>
-      </div>
-      <div class="faq">
-        {FAQ.map((f, i) => (
-          <details name="faq" open={i === 0} data-reveal>
-            <summary>{f.q}<i aria-hidden="true"></i></summary>
+  <!-- Preguntas frecuentes -->
+  <section class="section faq bg-white" id="preguntas" aria-labelledby="preguntas-title">
+    <div class="wrap faq__grid">
+      <h2 class="display h2" id="preguntas-title">Preguntas frecuentes<span class="us" aria-hidden="true">_</span></h2>
+      <div class="faq__list">
+        {FAQ.map((f) => (
+          <details class="faq__i">
+            <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
             <p>{f.a}</p>
           </details>
         ))}
@@ -384,25 +339,19 @@ const glyphs: Record<string, string> = {
     </div>
   </section>
 
-  <!-- CIERRE ------------------------------------------------------------ -->
-  <section class="section closing" id="comprar" aria-labelledby="comprar-title">
-    <div class="wrap">
-      <p class="eyebrow">Tu ejemplar</p>
-      <h2 class="closing__title" id="comprar-title" data-split>Hay un antes <span class="light">y un después<span class="caret" aria-hidden="true"></span></span></h2>
-      <p class="lead muted closing__lead" data-reveal>Escrito para arquitectos, diseñadores, constructores y estudiantes que quieren dejar de trabajar para sobrevivir y empezar a vivir de su profesión.</p>
-      <div class="closing__ctas" data-reveal>
-        <a class="btn" href={whatsappLink()} target="_blank" rel="noopener" data-magnetic>Pedir por WhatsApp <Arrow /></a>
-        <a class="btn btn--ghost" href={`mailto:${CONTACT.email}?subject=${encodeURIComponent('Libro Vendiendo arquitectura de 0 a 100')}`}>Escribir un correo</a>
-      </div>
-    </div>
-    <div class="marquee" aria-hidden="true">
-      {[0, 1].map(() => (
-        <div class="marquee__track">
-          <span>Lo que nunca nadie nos contó <b>_</b></span>
-          <span>Vendiendo arquitectura de 0 a 100 <b>_</b></span>
-          <span>Arquitectura Disruptiva · Tomo 01 <b>_</b></span>
+  <!-- Cierre: la contraportada -->
+  <section class="closing bg-violet" aria-labelledby="cierre-title">
+    <div class="closing__roof" aria-hidden="true"></div>
+    <div class="wrap closing__grid">
+      <h2 class="display h1" id="cierre-title">Nadie nos enseñó a vender arquitectura<span class="us" aria-hidden="true">.</span></h2>
+      <div class="closing__copy">
+        <p>Con diploma o con años de obra encima, el problema es el mismo: hay que cotizar, convencer, cobrar, sostener una nómina y sobrevivir a un mercado hostil, competido y en ocasiones mezquino.</p>
+        <p class="closing__motto serif">«Lo que nunca nadie nos contó.»</p>
+        <div class="closing__cta">
+          <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro <Arrow /></a>
+          <button class="btn btn--white" type="button" data-chat-open>Pregúntale al libro</button>
         </div>
-      ))}
+      </div>
     </div>
   </section>
 </Base>

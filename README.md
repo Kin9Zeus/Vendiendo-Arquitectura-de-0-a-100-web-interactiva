@@ -8,14 +8,14 @@
 
 **[▶ Ver la vista previa en vivo](https://kin9zeus.github.io/Vendiendo-Arquitectura-de-0-a-100-web-interactiva/)**
 
-![Astro](https://img.shields.io/badge/Astro-7-141416?style=flat-square&logo=astro&logoColor=A07CE6)
-![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger_·_SplitText-141416?style=flat-square&logo=greensock&logoColor=A07CE6)
-![Node.js](https://img.shields.io/badge/Node.js-22-141416?style=flat-square&logo=nodedotjs&logoColor=A07CE6)
-![Docker](https://img.shields.io/badge/Docker-multi--stage-141416?style=flat-square&logo=docker&logoColor=A07CE6)
-![Railway](https://img.shields.io/badge/Deploy-Railway-141416?style=flat-square&logo=railway&logoColor=A07CE6)
-![Gemini](https://img.shields.io/badge/Gemini-RAG-141416?style=flat-square&logo=googlegemini&logoColor=A07CE6)
-![CSP](https://img.shields.io/badge/CSP-hash--based-141416?style=flat-square&logoColor=A07CE6)
-![Tests](https://img.shields.io/badge/tests-node%3Atest-141416?style=flat-square&logo=nodedotjs&logoColor=A07CE6)
+![Astro](https://img.shields.io/badge/Astro-7-6f3ff0?style=flat-square&logo=astro&logoColor=c6f134)
+![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger_·_SplitText-6f3ff0?style=flat-square&logo=greensock&logoColor=c6f134)
+![Node.js](https://img.shields.io/badge/Node.js-22-6f3ff0?style=flat-square&logo=nodedotjs&logoColor=c6f134)
+![Docker](https://img.shields.io/badge/Docker-multi--stage-6f3ff0?style=flat-square&logo=docker&logoColor=c6f134)
+![Railway](https://img.shields.io/badge/Deploy-Railway-6f3ff0?style=flat-square&logo=railway&logoColor=c6f134)
+![Gemini](https://img.shields.io/badge/Gemini-RAG-6f3ff0?style=flat-square&logo=googlegemini&logoColor=c6f134)
+![CSP](https://img.shields.io/badge/CSP-hash--based-6f3ff0?style=flat-square&logoColor=c6f134)
+![Tests](https://img.shields.io/badge/tests-node%3Atest-6f3ff0?style=flat-square&logo=nodedotjs&logoColor=c6f134)
 [![Vista previa](https://github.com/Kin9Zeus/Vendiendo-Arquitectura-de-0-a-100-web-interactiva/actions/workflows/pages.yml/badge.svg)](https://github.com/Kin9Zeus/Vendiendo-Arquitectura-de-0-a-100-web-interactiva/actions/workflows/pages.yml)
 
 </div>
@@ -24,38 +24,40 @@
 
 ## El proyecto
 
-**Vendiendo arquitectura de 0 a 100** es el primer tomo de la colección *Arquitectura Disruptiva* del arquitecto **Sebastián Arias Duque**, fundador de UVA Arquitectura (Pereira, Colombia). El libro enseña lo que la academia omite: cómo abrir una oficina, cotizar para que te aprueben, firmar el contrato correcto, cobrar la visualización, hacer mercadeo y administrar el dinero de una práctica de arquitectura.
+**Vendiendo arquitectura de 0 a 100** es el primer tomo de la colección *Arquitectura Disruptiva* del arquitecto **Sebastián Arias Duque**, fundador de UVA Arquitectura (Pereira, Colombia). El libro enseña lo que la academia omite: cómo abrir una oficina, cotizar para que te aprueben, presupuestar una obra con APU, pagar a un contratista con actas de corte, firmar el contrato correcto, cobrar la visualización, hacer mercadeo y administrar el dinero de una práctica de arquitectura.
 
-Este repositorio contiene su **sitio oficial**: una experiencia editorial de una sola narrativa que traslada el objeto físico —tapa dura negra con retícula de plano, tinta violeta, páginas interiores color papel— a la pantalla, y la convierte en un recorrido de **0 a 100** guiado por el scroll.
+Este repositorio contiene su **sitio oficial**. La 2.ª edición (diciembre de 2026) cambió por completo la identidad del libro —pósters planos de color saturado, titulares de grotesca negra, un resaltador amarillo que sube por líneas, la regla de página y una ilustración isométrica por capítulo—; la web **toma esas mismas ilustraciones del libro, las anima y las usa como interfaz**.
 
 **Objetivo del sitio:** que arquitectos, diseñadores, constructores y estudiantes de Latinoamérica entiendan en un minuto qué resuelve el libro, confíen en quien lo escribió y lo pidan.
 
 <div align="center">
-<img src="docs/screenshots/hero.png" alt="Portada del sitio: título del libro en violeta sobre retícula negra y el libro en 3D" width="100%" />
+<img src="docs/screenshots/hero.png" alt="Portada del sitio: la cubierta del libro cobra vida — título blanco sobre violeta, el autor con casco verde limón y la etiqueta «de 0 a 100» colgando de su dedo" width="100%" />
 </div>
 
 ---
 
 ## Concepto de diseño
 
-> **La regla de la portada se convierte en la interfaz.**
-> La cubierta del libro tiene un escalímetro vertical que va de 0 a 100. En el sitio esa regla vive fija en el margen y se llena a medida que lees: cada sección es una cota más en el camino de 0 a 100.
+> **El libro es la interfaz.**
+> Cada capítulo del libro abre con un póster ilustrado: una frase del autor, un dibujo plano y un código QR a su video. La web los conserva como piezas vivas: las ilustraciones salen del PDF de imprenta, las frases son texto real y el QR se convierte en un botón ▶ al momento exacto del video.
 
-Toda decisión visual sale del libro impreso, no de una plantilla:
-
-<img src="docs/palette.png" alt="Paleta: tinta #141416, violeta #A07CE6, violeta claro #C3AAF3, papel #EFEDF3, apertura #1F2327, señal #E4572E" width="100%" />
+<img src="docs/palette.png" alt="Paleta del libro: violeta, azul, rojo, amarillo, crema, lima, rosa, verde, cielo, gris y tinta" width="100%" />
 
 | Token | Color | De dónde sale |
 |---|---|---|
-| Tinta | `#141416` | Fondo de la sobrecubierta, muestreado del archivo de imprenta |
-| Violeta | `#A07CE6` | Tinta del título en la portada |
-| Papel | `#EFEDF3` | Páginas interiores: el sitio «abre el libro» al llegar al índice |
-| Apertura | `#1F2327` | Bloques de inicio de capítulo del interior |
-| Señal | `#E4572E` | El guion bajo «_» y los números de capítulo del interior |
+| Violeta | `#6F3FF0` | Cubierta y contraportada |
+| Azul | `#1F1FDF` | Fondo de pósters y número de capítulos impares |
+| Rojo | `#FF2912` | Fondo de pósters, el guion bajo «_» y los números de capítulo |
+| Amarillo · Crema | `#FFE600` · `#FFF7CC` | Resaltador de titulares y fondos de póster |
+| Lima | `#C6F134` | Casco, etiqueta «de 0 a 100» y llamadas a la acción |
+| Verde · Rosa · Cielo · Gris | `#14692F` · `#FFB9AB` · `#7EDBFF` · `#D9D9D4` | Pósters de capítulos |
+| Tinta | `#0D0D0D` | Banda de la portada y sombras duras |
 
-- **Tipografía:** Poppins (titulares, en los mismos pesos 700/300 de la portada) + Lora itálica (la voz editorial del libro). Autoalojadas.
-- **Lenguaje de plano:** retícula de 32/160 px, cotas que se trazan en las cifras, un cajetín de plano como ficha técnica, esquinas de registro en las tarjetas y las coordenadas reales de Pereira en la portada.
-- **El cursor «_»:** el guion bajo que cierra cada título del libro parpadea al final de los titulares del sitio.
+- **Tipografía:** Inter Tight (titulares muy apretados, el equivalente libre de la Helvetica Neue del libro) + Lora itálica (la voz editorial de las citas). Autoalojadas.
+- **El resaltador:** los titulares se pintan por líneas sobre cajas de color escalonadas, como en los pósters del libro, y se animan de izquierda a derecha.
+- **La regla de página:** el margen derecho lleva la regla de las páginas del libro; su marcador rojo recorre de 0 a 100 mientras lees.
+- **Sombra dura y formato etiqueta:** botones y tarjetas llevan la sombra plana de las ilustraciones.
+- **Ilustraciones vivas:** el rascacielos de la portada interior crece edificio a edificio, la escalera de 0 a 100 se construye mientras una figura la sube, la balanza del epígrafe se mece y la etiqueta cuelga del dedo del autor.
 
 ---
 
@@ -63,59 +65,36 @@ Toda decisión visual sale del libro impreso, no de una plantilla:
 
 | # | Sección | Qué ocurre |
 |---|---|---|
-| 0 | **Precarga** | Un contador recorre `000 → 100_` y la cortina se levanta (solo al llegar desde fuera del sitio). |
-| 1 | **Portada** | El título sube línea a línea, el círculo de la cubierta se dibuja y el libro entra en 3D; después sigue al puntero. |
-| 2 | **Contraportada** | La sección se fija; las palabras del texto de contracubierta se encienden una a una y el libro gira en tres tiempos: muestra la portada, gira 180° y se queda en la contraportada. |
-| 3 | **Lo que encontrarás** | Scroll horizontal: siete tarjetas de plano cuyos dibujos se trazan al entrar, cada una enlazada a su capítulo. |
-| 4 | **Facturar no es ganar** | La «escalera financiera de 0 a 100» del capítulo 17: cinco volúmenes isométricos crecen con el scroll y la lectura sube de 000 a 100. |
-| 5 | **Cifras** | Líneas de cota que se trazan y números que cuentan. |
-| 6 | **Índice** | El fondo pasa a papel; las filas imitan la apertura de capítulo del libro al pasar el cursor. |
-| 7 | **Pregúntale al libro** | Asistente con IA que solo conoce este libro: explica ideas, relaciona capítulos y cita la fuente. |
-| 8 | **Autor, prólogo, curso incluido, ficha técnica y preguntas** | Revelados con máscara, marcos que se dibujan y un acordeón accesible. |
-| 9 | **Cierre** | «Hay un antes y un después_» y una marquesina que se inclina con la velocidad del scroll. |
+| 0 | **Precarga** | Un contador lima recorre `000 → 100_` sobre violeta (solo al llegar desde fuera del sitio). |
+| 1 | **Portada viva** | El título sube línea a línea, el autor aparece, el globo «Este fue mi secreto.» salta y la etiqueta se mece colgada de su dedo; el puntero mueve capas con profundidad. |
+| 2 | **0 → 100** | La ciudad de la página 3 del libro se fija y **crece edificio por edificio** con el scroll, con un contador de 000 a 100. |
+| 3 | **Frases que cuestan plata** | Galería horizontal de 16 pósters del libro, con la cita escrita como texto y un ▶ al minuto exacto del video; en móvil es un carrusel táctil. |
+| 4 | **Lo que encontrarás** | Nueve páginas que se apilan, una por tema, con el póster de su capítulo. |
+| 5 | **La escalera de 0 a 100** | Capítulo 17: los escalones se construyen, una figura trepa y el nivel financiero activo se enciende. |
+| 6 | **Epígrafe** | La balanza entre dos casas se mece y la frase se enciende palabra a palabra. |
+| 7 | **Este libro también responde** | El asistente con IA; cada capítulo impreso trae un QR que abre el chat de ese capítulo. |
+| 8 | **Índice** | El índice impreso (filetes, «CAPÍTULO 6» en versalitas rojas); al pasar por una fila asoma su póster. |
+| 9 | **Autor, curso incluido, ficha y preguntas** | Sticker del autor, libro 3D que gira con el scroll y acordeón accesible. |
+| 10 | **Cierre** | La contraportada: «Nadie nos enseñó a vender arquitectura.» |
 
-Además: 19 páginas de capítulo con su resumen e ideas clave, un índice completo, páginas legales (privacidad, términos y cookies) y una **404 propia** que se sale de la escala: *404 / 100*.
+Además: **21 páginas de capítulo** (los 19 más el 7A y el 7B), cada una abierta con su póster, un índice completo con resúmenes, páginas legales (privacidad, términos y cookies) y una **404 propia** que se sale de la escala: *404 / 100*.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/capitulos.png" alt="Índice en tema papel" /></td>
-    <td width="50%"><img src="docs/screenshots/capitulo.png" alt="Página del capítulo 17 con bloque de apertura" /></td>
+    <td width="50%"><img src="docs/screenshots/frases.png" alt="Galería de pósters del libro" /></td>
+    <td width="50%"><img src="docs/screenshots/escalera.png" alt="La escalera financiera de 0 a 100" /></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/404.png" alt="Página 404 con el número dibujado como plano acotado" /></td>
+    <td width="50%"><img src="docs/screenshots/capitulo.png" alt="Apertura del capítulo 6 con su póster" /></td>
+    <td width="50%"><img src="docs/screenshots/capitulos.png" alt="Índice de capítulos con el diseño del libro impreso" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/404.png" alt="Página 404" /></td>
     <td width="50%" align="center"><img src="docs/screenshots/movil.png" alt="Portada en móvil" width="46%" /></td>
   </tr>
 </table>
 
 ---
-
-## Pregúntale al libro — asistente con IA
-
-Un asistente conversacional integrado en el sitio que **solo responde sobre el contenido del libro**. Su propósito es que el lector profundice antes y después de comprarlo, sin convertirse en un consultor de propósito general.
-
-| Capacidad | Cómo se logra |
-|---|---|
-| Responde con el libro, no de memoria | *Retrieval-augmented generation*: cada pregunta recupera los fragmentos más afines (BM25 en español + embeddings `gemini-embedding-001`, fusionados por *Reciprocal Rank Fusion*) y el modelo responde solo con ellos y con el mapa de capítulos. |
-| Cita la fuente | Cada respuesta muestra los capítulos consultados con enlace a su página. |
-| Fuera de tema, fuera de juego | Instrucciones de alcance estricto, detección de intentos de *prompt injection* antes de llamar al modelo y fragmentos delimitados como datos, nunca como órdenes. |
-| No regala el libro | Prohibido reproducir párrafos, tablas o capítulos: resume, explica e invita a la lectura. |
-| Solo texto | Sin adjuntos, imágenes, herramientas ni enlaces; el cliente bloquea archivos pegados o arrastrados y el servidor rechaza contenido codificado. |
-| Memoria efímera | La conversación vive en la memoria de la pestaña: sin cookies ni almacenamiento local; al recargar o cerrar desaparece. |
-| Historial a prueba de manipulación | Cada respuesta del asistente se firma con HMAC; el servidor rechaza historiales alterados. |
-| Costo controlado | `gemini-3.5-flash-lite` con razonamiento mínimo, respuestas acotadas, ventana de contexto deslizante y caché implícito del prompt fijo. |
-| Uso justo | Límite diario por visitante, por IP y por minuto; tope global de mensajes y tokens; una respuesta a la vez; interruptor de apagado. |
-| Privacidad por diseño | Correos y teléfonos se ocultan antes de llegar a la IA; contadores con seudónimos HMAC que rotan cada día; registros sin contenido ni IP. |
-
-**Modo demostración:** si la IA no está disponible (vista previa estática, desarrollo sin clave, servicio apagado o créditos agotados en la API), el chat no se bloquea: responde sin IA con el índice, los resúmenes y las ideas clave de cada capítulo, y lo indica con claridad.
-
-**Contenido protegido:** el repositorio es público, así que la base de conocimiento del libro se guarda cifrada con **AES-256-GCM** (`server/data/kb.enc`) y solo se descifra en memoria en el servidor con una clave de entorno.
-
-```
-Navegador ──POST /api/chat (texto + historial firmado)──▶ Servidor Node
-                                                            ├─ validación · origen · límites · minimización de datos
-                                                            ├─ recuperación híbrida en la base cifrada
-                                                            └─ Gemini (SSE) ──▶ respuesta en streaming + firma
-```
 
 ## Del papel a la web — QR permanentes
 
@@ -130,7 +109,7 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 | Tolerante a errores | Acepta mayúsculas, barras sobrantes y `va/6`; un código dañado lleva al inicio del libro, nunca a un error. |
 | Respaldo en el dominio principal | `www.uvalibros.com/q/va/06` funciona igual que el dominio corto. |
 
-`npm run qr` genera los 20 códigos (libro + 19 capítulos) en `print/qr/`: SVG vectorial para imprenta, PNG de 1200 px, índice CSV y una hoja de prueba para imprimir y escanear antes del tiraje. Corrección de errores nivel Q, versión 3 (29 × 29 módulos), legible desde 20 mm.
+`npm run qr` genera los códigos (libro + 21 capítulos; el 7A y el 7B imprimen `va` a secas, sus códigos propios quedan reservados) en `print/qr/`: SVG vectorial para imprenta, PNG de 1200 px, índice CSV y una hoja de prueba para imprimir y escanear antes del tiraje. Corrección de errores nivel Q, versión 3 (29 × 29 módulos), legible desde 20 mm.
 
 ## Ingeniería
 
@@ -143,7 +122,7 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 | IA | **Gemini API** (`gemini-3.5-flash-lite`, respaldo `gemini-3.1-flash-lite`) + `gemini-embedding-001` |
 | Calidad | Pruebas con `node:test`: unidades de seguridad y límites + integración contra un Gemini simulado |
 | Infraestructura | **Docker** multi-etapa en **Railway**, dominio en GoDaddy |
-| Recursos | Script en Python (Pillow) que recorta portada, lomo, contraportada y retrato del archivo de imprenta y genera la imagen social y los iconos |
+| Recursos | Scripts en Python (PyMuPDF, Pillow, OpenCV) que extraen del PDF de imprenta las ilustraciones sin texto, los datos de cada póster (cita, resaltador, video) y las piezas vectoriales animables |
 
 ### Rendimiento
 - ~140 kB en total con brotli; HTML, CSS y JS precomprimidos en el build (brotli 11 + gzip 9).
@@ -183,18 +162,21 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 ```
 src/
 ├── config/site.ts        URL canónica, contacto y canal de venta
-├── data/book.ts          Fuente única del contenido: libro, capítulos, escalera, FAQ
+├── data/book.ts          Fuente única del contenido: libro, capítulos (21), escalera, FAQ
+├── data/posters.json     Citas, resaltador, créditos y enlaces de los pósters (generado del PDF)
+├── assets/art/           Ilustraciones: pósters sin texto y piezas vectoriales (SVG)
 ├── layouts/Base.astro    <head>: SEO, Open Graph, JSON-LD y arranque
-├── components/           Nav, Footer, escalímetro, libro 3D, lista de capítulos
+├── components/           Nav, Footer, portada viva, póster, índice, libro 3D
 ├── pages/                Inicio, capítulos, 404, legales, robots.txt, llms.txt
-├── scripts/main.ts       Motor de interacción (Lenis + GSAP)
+├── scripts/main.ts       Arranque: Lenis, regla, menú, resaltador, capítulos
+├── scripts/home.ts       Portada y secciones del inicio (carga diferida)
 ├── scripts/chat.ts       Cliente del asistente (carga diferida)
 └── styles/               Sistema de diseño y estilos del asistente
 server/chat/              API del asistente: recuperación, Gemini, límites, guardas
 server/data/kb.enc        Base de conocimiento cifrada
 server/qr-links.mjs       Enlaces permanentes de los QR impresos
 server.mjs                Servidor de producción
-scripts/                  Recursos, precompresión, base de conocimiento y QR
+scripts/                  Extracción de arte del PDF, precompresión, base de conocimiento y QR
 print/qr/                 QR listos para imprenta (SVG, PNG, índice y hoja de prueba)
 test/                     Pruebas unitarias y de integración
 ```
@@ -209,6 +191,7 @@ npm start          # servidor de producción en $PORT (8080)
 npm test           # pruebas del asistente y de los QR
 npm run qr         # regenera los QR de imprenta en print/qr/
 node scripts/chat-eval.mjs   # evaluación con la IA real: temas del libro, temas ajenos y ataques
+npm run assets     # regenera pósters, vectores, og.jpg e iconos (requiere el PDF de imprenta, no incluido)
 npm run kb:build   # reconstruye la base cifrada (requiere el PDF original, no incluido)
 ```
 
@@ -237,6 +220,7 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.0.0** | Dic 2026 | Rediseño total con la identidad de la 2.ª edición: portada viva, 27 pósters del libro con su cita y su video, rascacielos, escalera y balanza animados, índice impreso, capítulos 7A y 7B, 21 páginas de capítulo con su póster, libro 3D con la nueva cubierta y QR `va` que abre el chat general. |
 | **1.2.0** | Nov 2026 | QR permanentes por capítulo para el libro impreso: dominio corto `q.uvalibros.com`, redirecciones sin caché con prueba automática, chat del capítulo al llegar desde el papel y archivos de imprenta generados. Dominio definitivo `uvalibros.com`. |
 | **1.1.7** | Oct 2026 | Base de conocimiento con búsqueda semántica (embeddings) y evaluación con la IA real: 18/18 casos entre preguntas del libro, temas ajenos e intentos de manipulación; construcción de la base tolerante a límites y cortes de red. |
 | **1.1.6** | Oct 2026 | Si la API de IA rechaza la clave o se agotan sus créditos, el chat pasa a modo demostración sin mostrar errores; script de evaluación del asistente con la IA real. |

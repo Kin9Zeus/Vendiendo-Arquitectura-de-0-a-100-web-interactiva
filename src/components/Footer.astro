@@ -6,17 +6,15 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="wrap">
+    <p class="footer__big display" aria-hidden="true">de 0 a 100<span class="us">_</span></p>
     <div class="footer__grid">
       <div>
-        <span class="logo-mask" aria-hidden="true"></span>
-        <p class="serif muted footer__motto">
-          {BOOK.collection} · {BOOK.volume}. «{BOOK.motto}»
-        </p>
+        <p class="footer__motto">{BOOK.collection} · {BOOK.volume}. «{BOOK.motto}»</p>
       </div>
       <nav aria-label="Pie de página">
         <h2>El libro</h2>
         <ul>
-          <li><a href={href('/#contenido')}>Lo que encontrarás</a></li>
+          <li><a href={href('/#libro')}>Lo que encontrarás</a></li>
           <li><a href={href('/capitulos')}>Índice de capítulos</a></li>
           <li><a href={href('/#autor')}>Sobre el autor</a></li>
           <li><a href={href('/#preguntas')}>Preguntas frecuentes</a></li>

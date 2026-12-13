@@ -14,7 +14,7 @@ export const QR_HOST_DEFAULT = 'q.uvalibros.com';
 export const SITE_ORIGIN_DEFAULT = 'https://www.uvalibros.com';
 
 export const QR_LINKS = Object.freeze({
-  // Libro completo (portada, contraportada o solapa)
+  // Libro completo (página «Este libro también responde», finales de 7A y 7B): abre el chat general
   'va': '/',
   // Final de cada capítulo
   'va/01': '/capitulos/finalidad-de-este-libro',
@@ -24,6 +24,9 @@ export const QR_LINKS = Object.freeze({
   'va/05': '/capitulos/mercado-agresivo-y-cambiante',
   'va/06': '/capitulos/como-cotizar-un-diseno',
   'va/07': '/capitulos/tipos-de-contratos-de-obra',
+  // 7A y 7B imprimen «va/» a secas (libro completo). Estos dos quedan reservados por si se reimprimen con su propio código.
+  'va/07a': '/capitulos/apu-y-presupuesto-de-obra',
+  'va/07b': '/capitulos/acta-de-corte',
   'va/08': '/capitulos/contratos-para-empleados',
   'va/09': '/capitulos/entregables',
   'va/10': '/capitulos/correcciones',
@@ -44,7 +47,7 @@ export function normalizeCode(path) {
   try { s = decodeURIComponent(s); } catch { /* se deja tal cual */ }
   s = s.replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
   if (s.startsWith('q/')) s = s.slice(2);
-  return s.replace(/^([a-z]{1,8})\/(\d)$/, '$1/0$2');
+  return s.replace(/^([a-z]{1,8})\/(\d)([ab])?$/, '$1/0$2$3');
 }
 
 /**
@@ -62,5 +65,5 @@ export function resolveQr({ host, pathname, qrHost = QR_HOST_DEFAULT, siteOrigin
   const target = QR_LINKS[normalizeCode(pathname)];
   // Un código desconocido (mal tecleado o dañado) nunca es un callejón sin salida: va al inicio.
   if (!target) return `${origin}/`;
-  return `${origin}${target}${target === '/' ? '' : '?desde=qr'}`;
+  return `${origin}${target}?desde=qr`;
 }

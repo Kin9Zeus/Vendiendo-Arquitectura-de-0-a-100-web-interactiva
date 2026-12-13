@@ -1,0 +1,51 @@
+---
+// Índice con el diseño del libro impreso: filas con filetes, «CAPÍTULO 6» en versalitas rojas y página a la derecha.
+import { getImage } from 'astro:assets';
+import type { Chapter } from '../data/book';
+import { FRONT_MATTER, BACK_MATTER, chapterLabel } from '../data/book';
+import { POSTERS } from '../data/posters';
+import { href } from '../config/site';
+
+interface Props { chapters: Chapter[]; headingLevel?: 'h3' | 'h2'; extras?: boolean }
+const { chapters, headingLevel = 'h3', extras = true } = Astro.props;
+const H = headingLevel;
+const arts = import.meta.glob<{ default: ImageMetadata }>('../assets/art/posters/*.webp', { eager: true });
+const rows = await Promise.all(
+  chapters.map(async (c) => {
+    const p = POSTERS[c.key];
+    const img = await getImage({ src: arts[`../assets/art/posters/${p.art}.webp`].default, width: 300, format: 'webp', quality: 72 });
+    return { c, thumb: img.src, poster: p };
+  }),
+);
+---
+
+<ol class="toc" role="list" data-toc>
+  {extras && FRONT_MATTER.map((f) => (
+    <li class="toc__row toc__row--plain">
+      <span class="toc__label"></span>
+      <span class="toc__name">{f.label}</span>
+      <span class="toc__page">{f.page}</span>
+    </li>
+  ))}
+  {rows.map(({ c, thumb, poster }) => (
+    <li class="toc__row" data-toc-row data-thumb={thumb} data-key={c.key}>
+      <a class="toc__link" href={href(`/capitulos/${c.slug}`)}>
+        <span class="toc__label">Capítulo {chapterLabel(c).replace(/^0/, '')}</span>
+        <H class="toc__name">
+          <span class="sr-only">Capítulo {chapterLabel(c).replace(/^0/, '')}: </span>{c.title}
+          {c.isNew && <span class="badge-new">Nuevo</span>}
+          {c.byline && <small>{c.byline}</small>}
+        </H>
+        <span class="toc__page">{c.page}</span>
+      </a>
+    </li>
+  ))}
+  {extras && BACK_MATTER.map((f) => (
+    <li class="toc__row toc__row--plain">
+      <span class="toc__label"></span>
+      <span class="toc__name">{f.label}</span>
+      <span class="toc__page">{f.page}</span>
+    </li>
+  ))}
+</ol>
+<div class="toc__peek" data-toc-peek aria-hidden="true"><img alt="" width="150" height="206" /></div>

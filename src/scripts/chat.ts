@@ -9,7 +9,7 @@
 import { demoAnswer } from './chat-demo';
 
 type Turn = { role: 'user' | 'model'; text: string; sig?: string };
-type Source = { n: number; title: string; slug: string };
+type Source = { n: number; label?: string; title: string; slug: string };
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const MAX_TURNS = 24; // 12 intercambios por conversación (el servidor admite hasta 26)
@@ -147,7 +147,7 @@ function sourcesRow(sources: Source[]) {
     a.href = `${BASE}/capitulos/${encodeURIComponent(s.slug)}`;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = `Cap. ${String(s.n).padStart(2, '0')}`;
+    a.textContent = `Cap. ${s.label ?? String(s.n).padStart(2, '0')}`;
     a.title = s.title;
     row.append(a);
   });

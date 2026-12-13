@@ -1,0 +1,35 @@
+---
+// Póster del libro: ilustración (sin texto) + la cita como texto real con su resaltador + crédito.
+import { Image } from 'astro:assets';
+import { POSTERS } from '../data/posters';
+
+interface Props {
+  posterKey: string;
+  size?: 'lg' | 'md';
+  link?: boolean;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+}
+const { posterKey, size = 'md', link = true, loading = 'lazy', sizes = '(min-width: 900px) 30vw, 80vw' } = Astro.props;
+const p = POSTERS[posterKey];
+const arts = import.meta.glob<{ default: ImageMetadata }>('../assets/art/posters/*.webp', { eager: true });
+const art = arts[`../assets/art/posters/${p.art}.webp`].default;
+---
+
+<figure class:list={['poster', p.bg, `poster--${size}`]} data-poster>
+  <Image class="poster__art" src={art} alt="" widths={[360, 560, 820, 1100]} sizes={sizes} format="webp" quality={80} loading={loading} decoding="async" />
+  <blockquote class="poster__quote">
+    <p class="mk" data-mk>
+      {p.lines.map((l) => <span class:list={['mk__l', l.k, l.i]}><span>{l.t}</span></span>)}
+    </p>
+    <span class="sr-only"> — Sebastián Arias Duque</span>
+  </blockquote>
+  {link && p.url && (
+    <figcaption class="poster__credit">
+      <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Ver el momento en YouTube: ${p.video ?? 'video'}, minuto ${p.minute ?? '0:00'}`}>
+        <span class="poster__play" aria-hidden="true"></span>
+        <span class="poster__who" aria-hidden="true"><b>Sebastián<br />Arias Duque</b><br />{p.video}<br />YouTube, min {p.minute}</span>
+      </a>
+    </figcaption>
+  )}
+</figure>

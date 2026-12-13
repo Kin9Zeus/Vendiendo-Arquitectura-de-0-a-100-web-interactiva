@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import cutout from '../assets/author-cutout.webp';
+import bubble from '../assets/art/cover-bubble.svg?raw';
+import logo from '../assets/art/uva-logo.svg?raw';
+import CoverTag from './CoverTag.astro';
+import Arrow from './Arrow.astro';
+import { whatsappLink } from '../config/site';
+import { BOOK } from '../data/book';
+---
+
+<section class="hero bg-violet" id="inicio" data-hero aria-labelledby="hero-title">
+  <div class="hero__grid grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero__main">
+    <div class="hero__meta">
+      <p class="hero__author">
+        <strong>{BOOK.author}</strong>
+        <span>{BOOK.collection} · {BOOK.volume} · {BOOK.edition}</span>
+      </p>
+      <span class="hero__logo" role="img" aria-label="UVA · Sensitive Architecture" set:html={logo} />
+    </div>
+
+    <h1 class="hero__title display" id="hero-title">
+      <span class="hero__w"><span>Vendiendo</span></span>
+      <span class="hero__w"><span>arquitectura</span></span>
+      <span class="sr-only"> de 0 a 100</span>
+    </h1>
+
+    <div class="hero__copy">
+      <p class="hero__lede">Estrategias reales en un mundo y gremio que se sofoca económicamente por no tener un método.</p>
+      <div class="hero__cta">
+        <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro <Arrow /></a>
+        <button class="btn btn--white" type="button" data-chat-ask="¿De qué trata el libro y para quién es?">Pregúntale al libro</button>
+      </div>
+    </div>
+
+    <div class="hero__scene" data-scene>
+      <Image class="hero__photo" src={cutout} alt="Sebastián Arias Duque con casco de obra verde limón señalando la etiqueta «de 0 a 100»"
+        widths={[420, 640, 900]} sizes="(min-width: 900px) 44vw, 90vw" format="webp" quality={82} loading="eager" fetchpriority="high" data-photo />
+      <div class="hero__bubble" data-bubble>
+        <span class="hero__bubble-bg" aria-hidden="true" set:html={bubble} />
+        <p>“Este fue mi secreto.”</p>
+      </div>
+      <CoverTag />
+    </div>
+  </div>
+
+  <div class="hero__band bg-ink">
+    <div class="wrap hero__band-in">
+      <p class="hero__claim">El talento no paga la nómina.<br />Saber venderlo, sí.</p>
+      <p class="hero__sub">Cotizar, cobrar y construir sin regalar el trabajo. Para arquitectos, diseñadores, constructores y empíricos.</p>
+      <p class="hero__gift">
+        <b>Incluye acceso gratuito</b>
+        <strong>Curso de Redes Sociales, Mercadeo e Instagram</strong>
+        <span>UVA Academia · QR en el interior</span>
+      </p>
+    </div>
+  </div>
+</section>

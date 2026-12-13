@@ -10,7 +10,7 @@ export const SITE = {
     'El libro de Sebastián Arias Duque que enseña lo que la academia omite: cómo abrir una oficina, cotizar para que te aprueben, cobrar, administrar y vender arquitectura. Tomo 01 de Arquitectura Disruptiva · 2.ª edición · Editorial UVA.',
   locale: 'es_CO',
   lang: 'es',
-  themeColor: '#141416',
+  themeColor: '#6f3ff0',
   /** URL base; la define astro.config.mjs (variable SITE_URL en Railway). */
   url: import.meta.env.SITE as string,
 } as const;

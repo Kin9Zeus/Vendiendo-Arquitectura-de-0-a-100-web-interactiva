@@ -1,31 +1,22 @@
 ---
+// El libro en 3D con la portada y la contraportada de la 2.ª edición; gira con el scroll y el puntero.
 import { Image } from 'astro:assets';
 import front from '../assets/book/front.jpg';
 import back from '../assets/book/back.jpg';
-import spine from '../assets/book/spine.jpg';
-
-interface Props {
-  id?: string;
-  priority?: boolean;
-  label?: string;
-}
-const { id, priority = false, label = 'Libro Vendiendo arquitectura de 0 a 100, tapa dura con sobrecubierta' } = Astro.props;
-const loading = priority ? 'eager' : 'lazy';
 ---
 
-<div class="book-stage" data-book-stage>
-  <div class="book" id={id} data-book role="img" aria-label={label}>
-    <div class="book__face book__front">
-      <Image src={front} alt="" widths={[360, 540, 720]} sizes="(min-width: 1024px) 360px, 60vw" format="webp" quality={82} loading={loading} fetchpriority={priority ? 'high' : 'auto'} />
+<div class="book3d" data-book>
+  <div class="book3d__body" data-book-body>
+    <div class="book3d__front">
+      <Image src={front} alt="Portada de «Vendiendo arquitectura de 0 a 100»: título blanco sobre fondo violeta, el autor con casco verde limón y la etiqueta «de 0 a 100»" widths={[360, 560, 760]} sizes="(min-width: 900px) 30vw, 70vw" format="webp" quality={84} loading="lazy" />
     </div>
-    <div class="book__face book__back">
-      <Image src={back} alt="" widths={[360, 720]} sizes="(min-width: 1024px) 360px, 60vw" format="webp" quality={78} loading="lazy" />
+    <div class="book3d__back">
+      <Image src={back} alt="Contraportada: «Nadie nos enseñó a vender arquitectura»" widths={[360, 560, 760]} sizes="(min-width: 900px) 30vw, 70vw" format="webp" quality={84} loading="lazy" />
     </div>
-    <div class="book__face book__spine">
-      <Image src={spine} alt="" width={110} format="webp" quality={80} loading="lazy" />
-    </div>
-    <div class="book__pages"></div>
-    <div class="book__top"></div>
+    <div class="book3d__spine" aria-hidden="true"><span>Vendiendo arquitectura<b>de 0 a 100_</b></span><i>UVA</i></div>
+    <div class="book3d__edge book3d__edge--r" aria-hidden="true"></div>
+    <div class="book3d__edge book3d__edge--t" aria-hidden="true"></div>
+    <div class="book3d__edge book3d__edge--b" aria-hidden="true"></div>
   </div>
-  <span class="book-shadow" aria-hidden="true"></span>
+  <div class="book3d__shadow" aria-hidden="true"></div>
 </div>

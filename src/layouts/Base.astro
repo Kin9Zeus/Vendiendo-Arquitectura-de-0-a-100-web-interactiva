@@ -1,12 +1,14 @@
 ---
-import '@fontsource/poppins/latin-300.css';
-import '@fontsource/poppins/latin-400.css';
-import '@fontsource/poppins/latin-500.css';
-import '@fontsource/poppins/latin-600.css';
-import '@fontsource/poppins/latin-700.css';
+import '@fontsource/inter-tight/latin-400.css';
+import '@fontsource/inter-tight/latin-500.css';
+import '@fontsource/inter-tight/latin-600.css';
+import '@fontsource/inter-tight/latin-700.css';
+import '@fontsource/inter-tight/latin-800.css';
 import '@fontsource/lora/latin-400-italic.css';
 import 'lenis/dist/lenis.css';
-import '../styles/global.css';
+import '../styles/base.css';
+import '../styles/home.css';
+import '../styles/chapter.css';
 import '../styles/chat.css';
 
 import Nav from '../components/Nav.astro';
@@ -26,7 +28,6 @@ interface Props {
   ogType?: 'website' | 'book' | 'article';
   schema?: Record<string, unknown>[];
   preloader?: boolean;
-  paper?: boolean;
 }
 
 const {
@@ -39,7 +40,6 @@ const {
   ogType = 'website',
   schema = [],
   preloader = false,
-  paper = false,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://www.uvalibros.com');
@@ -79,7 +79,7 @@ const jsonLd = JSON.stringify([...baseSchema, ...schema]).replace(/</g, '\\u003c
 ---
 
 <!doctype html>
-<html lang="es" class:list={[{ 'is-paper': paper }]} data-preloader={preloader ? 'on' : 'off'}>
+<html lang="es" data-preloader={preloader ? 'on' : 'off'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -89,7 +89,7 @@ const jsonLd = JSON.stringify([...baseSchema, ...schema]).replace(/</g, '\\u003c
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="author" content={BOOK.author} />
     <meta name="theme-color" content={SITE.themeColor} />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
@@ -137,7 +137,7 @@ const jsonLd = JSON.stringify([...baseSchema, ...schema]).replace(/</g, '\\u003c
     <a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
     {preloader && (
       <div class="preloader" aria-hidden="true">
-        <span class="preloader__num"><span data-pre-num>000</span><span class="caret"></span></span>
+        <span class="preloader__num"><span data-pre-num>000</span><span class="us">_</span></span>
         <span class="preloader__label">Vendiendo arquitectura · de 0 a 100</span>
         <span class="preloader__bar" data-pre-bar></span>
       </div>

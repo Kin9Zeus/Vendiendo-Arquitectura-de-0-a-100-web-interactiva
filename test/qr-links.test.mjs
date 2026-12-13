@@ -14,7 +14,9 @@ const PRINTED = [
 ];
 
 const book = readFileSync(new URL('../src/data/book.ts', import.meta.url), 'utf8');
-const SLUGS = new Set([...book.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]));
+const CHAPTERS = [...book.matchAll(/n: (\d+),(?: sub: '([AB])',)? key: '[^']+', page: \d+, slug: '([^']+)'/g)]
+  .map((m) => ({ n: m[1].padStart(2, '0'), sub: (m[2] || '').toLowerCase(), slug: m[3] }));
+const SLUGS = new Set(CHAPTERS.map((c) => c.slug));
 
 test('ningún código impreso desaparece', () => {
   for (const code of PRINTED) assert.ok(QR_LINKS[code], `falta el código impreso «${code}»`);
@@ -30,9 +32,10 @@ test('cada código apunta a una página que existe en el sitio', () => {
 });
 
 test('el capítulo NN del QR es el capítulo NN del libro', () => {
-  for (const m of book.matchAll(/n: (\d+), page: \d+, slug: '([^']+)'/g)) {
-    const code = `va/${m[1].padStart(2, '0')}`;
-    assert.equal(QR_LINKS[code], `/capitulos/${m[2]}`, code);
+  assert.equal(CHAPTERS.length, 21, '19 capítulos + 7A + 7B');
+  for (const c of CHAPTERS) {
+    const code = `va/${c.n}${c.sub}`;
+    assert.equal(QR_LINKS[code], `/capitulos/${c.slug}`, code);
   }
 });
 
@@ -53,7 +56,7 @@ test('dominio corto y ruta /q redirigen al capítulo con el chat', () => {
     resolveQr({ host: 'www.uvalibros.com', pathname: '/q/va/17', siteOrigin }),
     'https://www.uvalibros.com/capitulos/facturar-no-es-ganar?desde=qr',
   );
-  assert.equal(resolveQr({ host: 'q.uvalibros.com', pathname: '/va', siteOrigin }), 'https://www.uvalibros.com/');
+  assert.equal(resolveQr({ host: 'q.uvalibros.com', pathname: '/va', siteOrigin }), 'https://www.uvalibros.com/?desde=qr');
 });
 
 test('un código desconocido lleva al inicio, nunca a un error', () => {

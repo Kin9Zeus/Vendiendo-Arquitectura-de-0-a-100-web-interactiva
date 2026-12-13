@@ -1,25 +1,33 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
-import { CHAPTERS, BOOK, chapterNum, type Chapter } from '../../data/book';
-import { whatsappLink } from '../../config/site';
-import { href } from '../../config/site';
+import PosterCard from '../../components/PosterCard.astro';
+import { CHAPTERS, BOOK, chapterLabel, type Chapter } from '../../data/book';
+import { POSTERS, accentOf } from '../../data/posters';
+import { whatsappLink, href } from '../../config/site';
 
 export const getStaticPaths = (() =>
   CHAPTERS.map((c, i) => ({
     params: { slug: c.slug },
-    props: { chapter: c, prev: CHAPTERS[i - 1] ?? null, next: CHAPTERS[i + 1] ?? null },
+    props: { chapter: c, index: i, prev: CHAPTERS[i - 1] ?? null, next: CHAPTERS[i + 1] ?? null },
   }))) satisfies GetStaticPaths;
 
-interface Props { chapter: Chapter; prev: Chapter | null; next: Chapter | null }
-const { chapter: c, prev, next } = Astro.props;
+interface Props { chapter: Chapter; index: number; prev: Chapter | null; next: Chapter | null }
+const { chapter: c, index, prev, next } = Astro.props;
 
 const site = Astro.site!;
 const url = (p: string) => new URL(p, site).href;
 const path = `/capitulos/${c.slug}`;
-const title = `Capítulo ${c.n}: ${c.title}`;
-const description = `${c.summary} Capítulo ${c.n} del libro «${BOOK.title}» de ${BOOK.author}.`.slice(0, 300);
+const label = chapterLabel(c);
+const short = label.replace(/^0/, '');
+const title = `Capítulo ${short}: ${c.title}`;
+const description = `${c.summary} Capítulo ${short} del libro «${BOOK.title}» de ${BOOK.author}.`.slice(0, 300);
+const poster = POSTERS[c.key];
+const accent = accentOf(c);
+const arts = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/posters/*.webp', { eager: true });
+const artOf = (key: string) => arts[`../../assets/art/posters/${POSTERS[key].art}.webp`].default;
 
 const schema = [
   {
@@ -27,7 +35,7 @@ const schema = [
     '@type': 'Chapter',
     '@id': url(`${path}#capitulo`),
     name: c.title,
-    position: c.n,
+    position: index + 1,
     pageStart: c.page,
     description: c.summary,
     inLanguage: 'es',
@@ -42,62 +50,82 @@ const schema = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: url('/') },
       { '@type': 'ListItem', position: 2, name: 'Capítulos', item: url('/capitulos') },
-      { '@type': 'ListItem', position: 3, name: `Capítulo ${c.n}`, item: url(path) },
+      { '@type': 'ListItem', position: 3, name: `Capítulo ${short}`, item: url(path) },
     ],
   },
 ];
-const wa = whatsappLink(`Hola, me interesa el libro «${BOOK.title}», en especial el capítulo ${c.n}: ${c.title}.`);
+const wa = whatsappLink(`Hola, me interesa el libro «${BOOK.title}», en especial el capítulo ${short}: ${c.title}.`);
+const ask = `Explícame las ideas clave del capítulo ${short}`;
 ---
 
-<Base title={title} description={description} path={path} ogType="article" schema={schema} paper>
-  <section class="ch-hero">
+<Base title={title} description={description} path={path} ogType="article" schema={schema}>
+  <section class="ch-hero bg-white grid-bg">
     <div class="wrap">
       <nav aria-label="Ruta de navegación">
         <ol class="crumbs">
           <li><a href={href('/')}>Inicio</a></li>
           <li><a href={href('/capitulos')}>Capítulos</a></li>
-          <li aria-current="page">Capítulo {c.n}</li>
+          <li aria-current="page">Capítulo {short}</li>
         </ol>
       </nav>
-      <header class="ch-block" data-ch-block data-chapter-n={c.n}>
-        <p class="ch-block__kicker">{c.isNew ? 'Nuevo en esta edición · Capítulo' : 'Capítulo'}</p>
-        <p class="ch-block__num" aria-hidden="true">{chapterNum(c.n)}</p>
-        <div class="ch-block__rule"></div>
-        <h1>{c.title}</h1>
-        {c.byline && <p class="ch-block__by">{c.byline}</p>}
-      </header>
+      <div class="ch-hero__grid">
+        <header class="ch-block" data-ch-block data-chapter-n={short}>
+          <p class="ch-block__kicker">{c.isNew ? 'Nuevo en esta edición · Capítulo' : 'Capítulo'}</p>
+          <p class:list={['ch-block__num', `acc-${accent}`]} aria-hidden="true" data-ch-num>{short.length === 1 ? `0${short}` : short}</p>
+          <h1 class="ch-block__title display" data-ch-title>{c.title}</h1>
+          {c.byline && <p class="ch-block__by">{c.byline}</p>}
+          <p class="ch-block__page">Página {c.page} del libro</p>
+        </header>
+        <div class="ch-hero__poster" data-ch-poster>
+          <PosterCard posterKey={c.key} size="lg" loading="eager" sizes="(min-width: 900px) 40vw, 92vw" />
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section ch-section">
+  <section class="section ch-section bg-white">
     <div class="wrap ch-body">
       <div>
-        <p class="eyebrow">De qué trata · p. {c.page}</p>
-        <p class="lead ch-lead" data-reveal>{c.summary}</p>
+        <p class="eyebrow">De qué trata</p>
+        <p class="ch-lead lede" data-reveal>{c.summary}</p>
         <p class="ch-note" data-reveal>
           Este es un resumen editorial. El desarrollo completo, con ejemplos y modelos de la oficina del autor, está en el libro impreso.
         </p>
-        <div class="hero__ctas" data-reveal>
-          <a class="btn" href={wa} target="_blank" rel="noopener" data-magnetic>Quiero el libro <Arrow /></a>
-          <a class="btn btn--ghost" href={href('/#indice')}>Volver al índice</a>
+        <div class="ch-ctas" data-reveal>
+          <button class="btn btn--ink" type="button" data-chat-ask={ask}>Pregúntale a este capítulo <Arrow /></button>
+          <a class="btn btn--lime" href={wa} target="_blank" rel="noopener">Quiero el libro</a>
         </div>
       </div>
       <div>
-        <h2 class="eyebrow eyebrow--plain ideas__title">Ideas clave</h2>
-        <ul class="ideas">
-          {c.ideas.map((i) => <li data-reveal>{i}</li>)}
-        </ul>
+        <h2 class="eyebrow">Ideas clave</h2>
+        <ol class="ideas">
+          {c.ideas.map((i, n) => (
+            <li class:list={['ideas__item', ['k-yellow', 'k-pink', 'k-lime'][n % 3]]} data-reveal>
+              <span class="ideas__n" aria-hidden="true">{n + 1}</span>
+              <span>{i}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
-    <div class="wrap">
-      <nav class="pager" aria-label="Capítulos vecinos">
-        {prev ? (
-          <a href={href(`/capitulos/${prev.slug}`)} rel="prev"><small>← Capítulo {chapterNum(prev.n)}</small><b>{prev.title}</b></a>
-        ) : <span></span>}
-        {next && (
-          <a class="next" href={href(`/capitulos/${next.slug}`)} rel="next"><small>Capítulo {chapterNum(next.n)} →</small><b>{next.title}</b></a>
-        )}
-      </nav>
-    </div>
+  </section>
+
+  <section class="pager-sec" aria-label="Capítulos vecinos">
+    {prev ? (
+      <a class:list={['pager__a', POSTERS[prev.key].bg]} href={href(`/capitulos/${prev.slug}`)} rel="prev" data-pager>
+        <Image class="pager__art" src={artOf(prev.key)} alt="" width={420} format="webp" quality={70} loading="lazy" />
+        <span class="pager__t"><small>← Capítulo {chapterLabel(prev).replace(/^0/, '')}</small><b>{prev.title}</b></span>
+      </a>
+    ) : <span class="pager__a pager__a--empty bg-ink"></span>}
+    {next ? (
+      <a class:list={['pager__a', 'pager__a--next', POSTERS[next.key].bg]} href={href(`/capitulos/${next.slug}`)} rel="next" data-pager>
+        <Image class="pager__art" src={artOf(next.key)} alt="" width={420} format="webp" quality={70} loading="lazy" />
+        <span class="pager__t"><small>Capítulo {chapterLabel(next).replace(/^0/, '')} →</small><b>{next.title}</b></span>
+      </a>
+    ) : (
+      <a class="pager__a pager__a--next bg-violet" href={href('/#indice')}>
+        <span class="pager__t"><small>Fin del recorrido</small><b>Volver al índice del libro</b></span>
+      </a>
+    )}
   </section>
 </Base>

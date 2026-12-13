@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { BOOK, CHAPTERS, FAQ, AUTHOR_BIO } from '../data/book';
+import { BOOK, CHAPTERS, FAQ, AUTHOR_BIO, chapterLabel } from '../data/book';
 import { SITE, CONTACT } from '../config/site';
 
 /** llms.txt — resumen estructurado para asistentes de IA (https://llmstxt.org). */
@@ -22,7 +22,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     '## Capítulos',
     '',
-    ...CHAPTERS.map((c) => `- [Capítulo ${c.n}: ${c.title}](${u(`/capitulos/${c.slug}`)}): ${c.summary}`),
+    ...CHAPTERS.map((c) => `- [Capítulo ${chapterLabel(c).replace(/^0/, '')}: ${c.title}](${u(`/capitulos/${c.slug}`)}): ${c.summary}`),
     '',
     '## Preguntas frecuentes',
     '',

@@ -1,0 +1,13 @@
+---
+// La etiqueta «de 0 a 100» que cuelga del dedo del autor en la portada (vectores del libro).
+import raw from '../assets/art/cover-tag.svg?raw';
+const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const text =
+  '<g data-g="tagtext" font-family="Inter Tight, Arial, sans-serif" font-weight="800" fill="#0d0d0d">' +
+  '<text x="88" y="453.1" font-size="21.5" letter-spacing="-0.6" transform="rotate(7 88 453.1)">de</text>' +
+  '<text x="81" y="493.3" font-size="47.9" letter-spacing="-2.6" transform="rotate(7 81 493.3)">0 a 100</text></g>';
+---
+
+<svg class="cover-tag" viewBox="58 378 192 168" aria-hidden="true" focusable="false">
+  <g data-pend set:html={inner + text} />
+</svg>

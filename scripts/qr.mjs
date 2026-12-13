@@ -17,8 +17,8 @@ const OUT = fileURLToPath(new URL('../print/qr/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
 const book = readFileSync(new URL('../src/data/book.ts', import.meta.url), 'utf8');
-const TITLES = Object.fromEntries([...book.matchAll(/n: (\d+), page: (\d+), slug: '[^']+', title: '([^']+)'/g)]
-  .map((m) => [`va/${m[1].padStart(2, '0')}`, { title: m[3], page: m[2] }]));
+const TITLES = Object.fromEntries([...book.matchAll(/n: (\d+),(?: sub: '([AB])',)? key: '[^']+', page: (\d+), slug: '[^']+', title: '([^']+)'/g)]
+  .map((m) => [`va/${m[1].padStart(2, '0')}${(m[2] || '').toLowerCase()}`, { title: m[4], page: m[3] }]));
 
 const opts = { errorCorrectionLevel: 'Q', margin: 4, color: { dark: '#000000', light: '#ffffff' } };
 const rows = [['codigo', 'url_del_qr', 'texto_bajo_el_qr', 'destino_actual', 'capitulo', 'pagina', 'archivo_svg', 'version_qr']];

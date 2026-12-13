@@ -1,0 +1,860 @@
+{
+ "prologo": {
+  "page": 10,
+  "bg": "#1f1fdf",
+  "quote": [
+   {
+    "t": "“Es mejor",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "amigos",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.83
+   },
+   {
+    "t": "que plata.”",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.29
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "7:08",
+  "url": "https://youtu.be/OenzI24XI2M?t=428",
+  "art": "p010"
+ },
+ "prefacio": {
+  "page": 14,
+  "bg": "#fff7cc",
+  "quote": [
+   {
+    "t": "“La universidad es para",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "que le enseñe a usted unas cosas",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 1.13
+   },
+   {
+    "t": "y la calle para que",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.4
+   },
+   {
+    "t": "le enseñe otra.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 1.62
+   }
+  ],
+  "video": "10 años resumidos siendo arquitecto",
+  "minute": "2:53",
+  "url": "https://youtu.be/zvSppx9skFA?t=173",
+  "art": "p014"
+ },
+ "agradecer": {
+  "page": 16,
+  "bg": "#ff2912",
+  "quote": [
+   {
+    "t": "“Se me quebraron",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "dos empresas al inicio. Sí.",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 1.13
+   },
+   {
+    "t": "Pero la tercera",
+    "bg": "#0d0d0d",
+    "fg": "#ffffff",
+    "indent": 0.4
+   },
+   {
+    "t": "dio resultado.”",
+    "bg": "#0d0d0d",
+    "fg": "#ffffff",
+    "indent": 1.62
+   }
+  ],
+  "video": "10 años resumidos siendo arquitecto",
+  "minute": "1:55",
+  "url": "https://youtu.be/zvSppx9skFA?t=115",
+  "art": "p016"
+ },
+ "nota": {
+  "page": 18,
+  "bg": "#ffe600",
+  "quote": [
+   {
+    "t": "“Una cosa es soñar",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "y una cosa también es",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.97
+   },
+   {
+    "t": "tener los pies",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 0.35
+   },
+   {
+    "t": "sobre la tierra.”",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 1.38
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "1:02",
+  "url": "https://youtu.be/OenzI24XI2M?t=62",
+  "art": "p018"
+ },
+ "1": {
+  "page": 22,
+  "bg": "#ff2912",
+  "quote": [
+   {
+    "t": "“Para ser",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "buen arquitecto",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.92
+   },
+   {
+    "t": "hay que saber",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.33
+   },
+   {
+    "t": "vender.”",
+    "bg": "#0d0d0d",
+    "fg": "#ffffff",
+    "indent": 1.32
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "0:00",
+  "url": "https://youtu.be/OenzI24XI2M",
+  "art": "p022"
+ },
+ "2": {
+  "page": 26,
+  "bg": "#167033",
+  "quote": [
+   {
+    "t": "“Nunca piensen",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "que lo saben",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.83
+   },
+   {
+    "t": "todo.”",
+    "bg": "#c6f135",
+    "fg": "#0d0d0d",
+    "indent": 0.29
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "14:23",
+  "url": "https://youtu.be/OenzI24XI2M?t=863",
+  "art": "p026"
+ },
+ "3": {
+  "page": 30,
+  "bg": "#1f1fdf",
+  "quote": [
+   {
+    "t": "“Se vuelve un",
+    "bg": "#c6f135",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "toro mecánico,",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.83
+   },
+   {
+    "t": "es una locura.”",
+    "bg": "#c6f135",
+    "fg": "#0d0d0d",
+    "indent": 0.29
+   }
+  ],
+  "video": "¿Cómo abrir una oficina sin morir en el intento?",
+  "minute": "0:24",
+  "url": "https://youtu.be/Y7mhGSB8rME?t=24",
+  "art": "p030"
+ },
+ "4": {
+  "page": 40,
+  "bg": "#ffe600",
+  "quote": [
+   {
+    "t": "“Es mejor un",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "buen proyecto",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.92
+   },
+   {
+    "t": "a 20 proyectos",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.33
+   },
+   {
+    "t": "malos.”",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 1.32
+   }
+  ],
+  "video": "10 años resumidos siendo arquitecto",
+  "minute": "15:34",
+  "url": "https://youtu.be/zvSppx9skFA?t=934",
+  "art": "p040"
+ },
+ "5": {
+  "page": 44,
+  "bg": "#fff7cc",
+  "quote": [
+   {
+    "t": "“Ustedes tienen que ser",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "lo suficientemente flexibles",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 1.13
+   },
+   {
+    "t": "para planificar",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 0.4
+   },
+   {
+    "t": "sobre lo planificado.”",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 1.62
+   }
+  ],
+  "video": "10 años resumidos siendo arquitecto",
+  "minute": "14:38",
+  "url": "https://youtu.be/zvSppx9skFA?t=878",
+  "art": "p044"
+ },
+ "6": {
+  "page": 50,
+  "bg": "#ffffff",
+  "quote": [
+   {
+    "t": "“…las cifras que",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "el cliente tiene",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.92
+   },
+   {
+    "t": "que pagar",
+    "bg": "#0a8f3c",
+    "fg": "#ffffff",
+    "indent": 0.33
+   },
+   {
+    "t": "en verde.”",
+    "bg": "#0a8f3c",
+    "fg": "#ffffff",
+    "indent": 1.32
+   }
+  ],
+  "video": "Secretos oscuros para vender arquitectura",
+  "minute": "1:50",
+  "url": "https://youtu.be/Padou4jjlTg?t=110",
+  "art": "p050"
+ },
+ "7": {
+  "page": 60,
+  "bg": "#c6f134",
+  "quote": [
+   {
+    "t": "“Un contrato",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "es casi",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.83
+   },
+   {
+    "t": "un arte.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.29
+   }
+  ],
+  "video": "El cliente no me quiere pagar",
+  "minute": "12:54",
+  "url": "https://youtu.be/-Q_skmpJRvw?t=774",
+  "art": "p060"
+ },
+ "7A": {
+  "page": 70,
+  "bg": "#1f1fdf",
+  "quote": [
+   {
+    "t": "“No estimen nada,",
+    "bg": "#ffe600",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "no estimen",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.87
+   },
+   {
+    "t": "el metro cuadrado.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.31
+   }
+  ],
+  "video": "Así entregas tus diseños al cliente",
+  "minute": "12:12",
+  "url": "https://youtu.be/-pspUbWQ2Q0?t=732",
+  "art": "p070"
+ },
+ "7B": {
+  "page": 84,
+  "bg": "#ffe600",
+  "quote": [
+   {
+    "t": "“A la gente",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "páguele a cortes,",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.84
+   },
+   {
+    "t": "acta de corte.”",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.3
+   }
+  ],
+  "video": "Así debes realizar contratos de construcción",
+  "minute": "1:38:31",
+  "url": "https://youtu.be/edPduUtXZxM?t=5911",
+  "art": "p084"
+ },
+ "8": {
+  "page": 96,
+  "bg": "#ffb9ab",
+  "quote": [
+   {
+    "t": "“Muchas mentes",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "no piensan bien,",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 1.04
+   },
+   {
+    "t": "piensan más claro tres,",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.37
+   },
+   {
+    "t": "cuatro máximos.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 1.49
+   }
+  ],
+  "video": "Creando una oficina de arquitectura exitosa",
+  "minute": "13:39",
+  "url": "https://youtu.be/tBso2aK8Cqo?t=819",
+  "art": "p096"
+ },
+ "9": {
+  "page": 136,
+  "bg": "#0d0d0d",
+  "quote": [
+   {
+    "t": "“El cliente",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "no tiene que conocer",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.93
+   },
+   {
+    "t": "el detrás",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 0.33
+   },
+   {
+    "t": "de cámaras.”",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 1.33
+   }
+  ],
+  "video": "Así entregas tus diseños al cliente",
+  "minute": "12:20",
+  "url": "https://youtu.be/-pspUbWQ2Q0?t=740",
+  "art": "p136"
+ },
+ "10": {
+  "page": 156,
+  "bg": "#fff7cc",
+  "quote": [
+   {
+    "t": "“Ustedes no pueden",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "volver los proyectos",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 0.93
+   },
+   {
+    "t": "crónicos.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.33
+   }
+  ],
+  "video": "¿Cómo cobrar mis honorarios de diseño?",
+  "minute": "4:18",
+  "url": "https://youtu.be/TyYlIm8lHvk?t=258",
+  "art": "p156"
+ },
+ "11": {
+  "page": 160,
+  "bg": "#d9d9d4",
+  "quote": [
+   {
+    "t": "“Yo puedo",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "simplificar mucho",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 0.92
+   },
+   {
+    "t": "los procesos",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.33
+   },
+   {
+    "t": "de entrega.”",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 1.32
+   }
+  ],
+  "video": "Así entregas tus diseños al cliente",
+  "minute": "9:13",
+  "url": "https://youtu.be/-pspUbWQ2Q0?t=553",
+  "art": "p160"
+ },
+ "12": {
+  "page": 166,
+  "bg": "#ff2912",
+  "quote": [
+   {
+    "t": "“El trabajo es honesto,",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "así que no les dé pena",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 1.0
+   },
+   {
+    "t": "vender",
+    "bg": "#ffe600",
+    "fg": "#0d0d0d",
+    "indent": 0.36
+   },
+   {
+    "t": "arquitectura.”",
+    "bg": "#ffe600",
+    "fg": "#0d0d0d",
+    "indent": 1.43
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "11:50",
+  "url": "https://youtu.be/OenzI24XI2M?t=710",
+  "art": "p166"
+ },
+ "13": {
+  "page": 176,
+  "bg": "#13692e",
+  "quote": [
+   {
+    "t": "“Como si estuviéramos",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "mendigando limosna.",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.93
+   },
+   {
+    "t": "Y esto no debería",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.33
+   },
+   {
+    "t": "ser así.”",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 1.33
+   }
+  ],
+  "video": "El cliente no me quiere pagar",
+  "minute": "1:31",
+  "url": "https://youtu.be/-Q_skmpJRvw?t=91",
+  "art": "p176"
+ },
+ "14": {
+  "page": 180,
+  "bg": "#7edbff",
+  "quote": [
+   {
+    "t": "“Esa zona de confort",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.0
+   },
+   {
+    "t": "nunca los va a empujar",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 1.0
+   },
+   {
+    "t": "a lo que",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.36
+   },
+   {
+    "t": "tienen que ser.”",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 1.43
+   }
+  ],
+  "video": "Todo o nada, formas de apostarle a la vida",
+  "minute": "12:04",
+  "url": "https://youtu.be/cSGiDCgXKg8?t=724",
+  "art": "p180"
+ },
+ "15": {
+  "page": 190,
+  "bg": "#0d0d0d",
+  "quote": [
+   {
+    "t": "“Ustedes",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "son una marca",
+    "bg": "#ffb9ac",
+    "fg": "#0d0d0d",
+    "indent": 0.83
+   },
+   {
+    "t": "andante.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.29
+   }
+  ],
+  "video": "Creando una oficina de arquitectura exitosa",
+  "minute": "18:38",
+  "url": "https://youtu.be/tBso2aK8Cqo?t=1118",
+  "art": "p190"
+ },
+ "16": {
+  "page": 198,
+  "bg": "#c6f134",
+  "quote": [
+   {
+    "t": "“O vamos a lograrlo",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "o vamos a",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.92
+   },
+   {
+    "t": "aprender algo",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.33
+   },
+   {
+    "t": "por el error.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 1.32
+   }
+  ],
+  "video": "Todo o nada, formas de apostarle a la vida",
+  "minute": "5:32",
+  "url": "https://youtu.be/cSGiDCgXKg8?t=332",
+  "art": "p198"
+ },
+ "17": {
+  "page": 208,
+  "bg": "#ffffff",
+  "quote": [
+   {
+    "t": "“Si el proyecto se queda",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "mucho en oficina,",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 1.04
+   },
+   {
+    "t": "ya deja de ser",
+    "bg": "#fff8cc",
+    "fg": "#0d0d0d",
+    "indent": 0.37
+   },
+   {
+    "t": "rentable.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 1.49
+   }
+  ],
+  "video": "¿Un arquitecto que sabe vender?",
+  "minute": "2:44",
+  "url": "https://youtu.be/OenzI24XI2M?t=164",
+  "art": "p208"
+ },
+ "18": {
+  "page": 220,
+  "bg": "#1f1fdf",
+  "quote": [
+   {
+    "t": "“Optimizan",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "tiempos,",
+    "bg": "#c6f135",
+    "fg": "#0d0d0d",
+    "indent": 0.92
+   },
+   {
+    "t": "utilidades",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 0.33
+   },
+   {
+    "t": "y entrega.”",
+    "bg": "#7fdcff",
+    "fg": "#0d0d0d",
+    "indent": 1.32
+   }
+  ],
+  "video": "Así entregas tus diseños al cliente",
+  "minute": "11:25",
+  "url": "https://youtu.be/-pspUbWQ2Q0?t=685",
+  "art": "p220"
+ },
+ "19": {
+  "page": 262,
+  "bg": "#ff2912",
+  "quote": [
+   {
+    "t": "“Las decisiones",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "hay que",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.83
+   },
+   {
+    "t": "tomarlas.”",
+    "bg": "#0d0d0d",
+    "fg": "#ffe600",
+    "indent": 0.29
+   }
+  ],
+  "video": "10 años resumidos siendo arquitecto",
+  "minute": "14:46",
+  "url": "https://youtu.be/zvSppx9skFA?t=886",
+  "art": "p262"
+ },
+ "fin-1": {
+  "page": 266,
+  "bg": "#c6f134",
+  "quote": [
+   {
+    "t": "“No hay nada peor",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "que trabajar […]",
+    "bg": "#ffffff",
+    "fg": "#0d0d0d",
+    "indent": 0.92
+   },
+   {
+    "t": "por honorarios que",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 0.33
+   },
+   {
+    "t": "no nos representan.”",
+    "bg": "#1f1fe0",
+    "fg": "#ffffff",
+    "indent": 1.32
+   }
+  ],
+  "video": "La negociación y el cliente",
+  "minute": "5:08",
+  "url": "https://youtu.be/fFBWd9YYYbI?t=308",
+  "art": "p266"
+ },
+ "fin-2": {
+  "page": 270,
+  "bg": "#1f1fdf",
+  "quote": [
+   {
+    "t": "“Uno nunca",
+    "bg": "#ffe600",
+    "fg": "#0d0d0d",
+    "indent": 0.0
+   },
+   {
+    "t": "acaba en",
+    "bg": "#ffe600",
+    "fg": "#0d0d0d",
+    "indent": 0.83
+   },
+   {
+    "t": "una meta.”",
+    "bg": "#ff2a12",
+    "fg": "#ffffff",
+    "indent": 0.29
+   }
+  ],
+  "video": "La historia detrás de UVA",
+  "minute": "0:09",
+  "url": "https://youtu.be/JQiyOUV51wE?t=9",
+  "art": "p270"
+ }
+}

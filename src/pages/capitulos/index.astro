@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ChapterList from '../../components/ChapterList.astro';
+import Toc from '../../components/Toc.astro';
 import { CHAPTERS, BOOK } from '../../data/book';
 import { href } from '../../config/site';
 
@@ -12,7 +12,7 @@ const schema = [
     '@type': 'ItemList',
     name: `Índice de ${BOOK.title}`,
     numberOfItems: CHAPTERS.length,
-    itemListElement: CHAPTERS.map((c) => ({ '@type': 'ListItem', position: c.n, name: c.title, url: url(`/capitulos/${c.slug}`) })),
+    itemListElement: CHAPTERS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: url(`/capitulos/${c.slug}`) })),
   },
   {
     '@context': 'https://schema.org',
@@ -27,12 +27,11 @@ const schema = [
 
 <Base
   title="Índice de capítulos"
-  description={`Los 19 capítulos de «${BOOK.title}»: apertura de oficina, cotización, contratos, entregables BIM, correcciones, visualización, mercadeo, marca, finanzas e inteligencia artificial para arquitectos.`}
+  description={`Los 21 capítulos de «${BOOK.title}»: apertura de oficina, cotización, contratos, APU y acta de corte, entregables BIM, correcciones, visualización, mercadeo, marca, finanzas e inteligencia artificial para arquitectos.`}
   path="/capitulos"
   schema={schema}
-  paper
 >
-  <section class="section ch-hero">
+  <section class="ch-hero bg-white grid-bg">
     <div class="wrap">
       <nav aria-label="Ruta de navegación">
         <ol class="crumbs">
@@ -40,14 +39,11 @@ const schema = [
           <li aria-current="page">Capítulos</li>
         </ol>
       </nav>
-      <div class="section-head section-head--split">
-        <div>
-          <p class="eyebrow">{BOOK.collection} · {BOOK.volume}</p>
-          <h1 class="h-section toc__title" data-split>Índice<span class="caret" aria-hidden="true"></span></h1>
-        </div>
-        <p class="lead muted">Diecinueve capítulos, {BOOK.pages} páginas. Cada uno con su resumen y sus ideas clave.</p>
+      <div class="idx-head">
+        <h1 class="display h1">Índice<span class="us" aria-hidden="true">_</span></h1>
+        <p class="lede">Veintiún capítulos, {BOOK.pages} páginas. Cada uno con su resumen, sus ideas clave y un asistente que responde sobre él.</p>
       </div>
-      <ChapterList chapters={CHAPTERS} headingLevel="h2" />
+      <Toc chapters={CHAPTERS} headingLevel="h2" />
     </div>
   </section>
 </Base>
