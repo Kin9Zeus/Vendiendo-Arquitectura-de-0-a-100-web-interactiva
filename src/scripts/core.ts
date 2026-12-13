@@ -30,6 +30,29 @@ export function initLenis() {
   state.lenis = lenis;
 }
 
+/**
+ * Secciones fijadas (≥ 1024 px): si el contenido es más alto que la pantalla (portátiles de poca altura),
+ * se reduce con `zoom` —que también ajusta el espacio que ocupa— en lugar de quedar cortado abajo.
+ * Es la solución de la v1.1.5; marca el contenedor con `data-fit` dentro del elemento fijado.
+ */
+let fitBound = false;
+export function fitPinned() {
+  for (const el of $$('[data-fit]')) {
+    el.style.zoom = '';
+    if (innerWidth < 1024) continue; // sin pin: el contenido fluye con normalidad
+    const pin = el.parentElement;
+    if (!pin) continue;
+    const cs = getComputedStyle(pin);
+    const available = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const needed = el.scrollHeight;
+    if (needed > available) el.style.zoom = String(Math.max(0.6, Math.floor((available / needed) * 1000) / 1000));
+  }
+  if (!fitBound) {
+    fitBound = true;
+    addEventListener('resize', fitPinned); // ScrollTrigger recalcula después (debounce de 200 ms)
+  }
+}
+
 /** Contenedor de una pieza vectorial: el SVG ya viene inline (grupos data-g). */
 export const group = (svg: Element, name: string) => svg.querySelector<SVGGElement>(`[data-g="${name}"]`);
 export const groups = (svg: Element, prefix: string, count: number) =>

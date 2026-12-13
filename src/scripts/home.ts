@@ -1,7 +1,7 @@
 /**
  * Inicio: la portada del libro cobra vida y cada sección cuenta su parte de la historia.
  */
-import { gsap, ScrollTrigger, SplitText, finePointer, $, $$, pad3, group, groups } from './core';
+import { gsap, ScrollTrigger, SplitText, finePointer, $, $$, pad3, group, groups, fitPinned } from './core';
 
 /* ------------------------------------------------------------------ */
 /** La portada: título que sube, el autor que aparece, el globo que salta y la etiqueta que cuelga del dedo. */
@@ -88,8 +88,19 @@ function initPosters() {
   const track = sec && $('[data-track]', sec);
   const scroller = sec && $('[data-scroller]', sec);
   if (!sec || !track || !scroller) return;
+  /** El ancho del póster sale de la altura libre: la cabecera, los pósters y sus pies caben siempre en la pantalla. */
+  const fitCards = () => {
+    const pin = $('.frases__pin', sec)!;
+    const head = $('.frases__head', sec)!;
+    const cs = getComputedStyle(pin);
+    const spare = 112; // pie del póster + relleno de la pista + escalón de los pares
+    const avail = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - head.offsetHeight - (parseFloat(cs.rowGap) || 0) - spare;
+    sec.style.setProperty('--poster-w', `${Math.max(150, Math.min(innerWidth * 0.26, 430, avail / 1.376))}px`);
+  };
   gsap.matchMedia().add('(min-width: 900px)', () => {
     sec.classList.add('is-pinned');
+    fitCards();
+    addEventListener('resize', fitCards);
     const pad = () => parseFloat(getComputedStyle(scroller).paddingLeft) || 0;
     const dist = () => Math.max(0, track.scrollWidth - (innerWidth - pad() * 2));
     const tween = gsap.to(track, {
@@ -102,7 +113,11 @@ function initPosters() {
         scrollTrigger: { trigger: item, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
       });
     });
-    return () => sec.classList.remove('is-pinned');
+    return () => {
+      sec.classList.remove('is-pinned');
+      sec.style.removeProperty('--poster-w');
+      window.removeEventListener('resize', fitCards);
+    };
   });
 }
 
@@ -232,6 +247,8 @@ function initBook() {
 }
 
 export function initHome() {
+  fitPinned();
+  document.fonts?.ready.then(() => { fitPinned(); ScrollTrigger.refresh(); });
   initHero();
   initSkyline();
   initPosters();

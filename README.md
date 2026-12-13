@@ -125,7 +125,7 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 | Recursos | Scripts en Python (PyMuPDF, Pillow, OpenCV) que extraen del PDF de imprenta las ilustraciones sin texto, los datos de cada póster (cita, resaltador, video) y las piezas vectoriales animables |
 
 ### Rendimiento
-- ~140 kB en total con brotli; HTML, CSS y JS precomprimidos en el build (brotli 11 + gzip 9).
+- ~245 kB de HTML, CSS, JS y SVG con brotli (precomprimidos en el build: brotli 11 + gzip 9); la página de inicio pesa ~40 kB con brotli y las ilustraciones son WebP que se cargan al acercarse.
 - Fuentes autoalojadas con métricas de respaldo ajustadas para evitar saltos de diseño.
 - Caché inmutable de un año para recursos con hash; HTML siempre revalidado.
 - Secciones fijadas solo en escritorio (`gsap.matchMedia`); en móvil las mismas historias se cuentan sin pin.

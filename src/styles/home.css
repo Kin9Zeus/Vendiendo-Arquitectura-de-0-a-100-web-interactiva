@@ -142,9 +142,10 @@ html.motion .marquee__track { animation: marquee 30s linear infinite; }
 .frases__cap--plain { border-bottom-color: transparent; opacity: 0.75; }
 @media (min-width: 900px) {
   .frases__head { grid-template-columns: 1.3fr 1fr; }
-  .frases__item { width: clamp(230px, min(26vw, calc((100svh - 460px) / 1.376)), 430px); }
+  .frases__item { width: var(--poster-w, clamp(150px, min(26vw, calc((100svh - 480px) / 1.376)), 430px)); }
+  .frases__title { font-size: clamp(2rem, min(1rem + 5vw, 9.5svh), 5.2rem); }
   .frases.is-pinned .frases__scroller { overflow: visible; scroll-snap-type: none; }
-  .frases.is-pinned .frases__pin { height: 100svh; min-height: 600px; padding-block: calc(var(--nav-h) + 1rem) 1rem; align-content: center; }
+  .frases.is-pinned .frases__pin { height: 100svh; padding-block: calc(var(--nav-h) + 1.4rem) 0.8rem; align-content: start; gap: clamp(0.6rem, 2svh, 2rem); }
 }
 
 /* ---------- lo que encontrarás: páginas que se apilan ---------- */
@@ -171,6 +172,14 @@ html.motion .marquee__track { animation: marquee 30s linear infinite; }
 @media (min-width: 800px) {
   .stack__card { grid-template-columns: 1.15fr 0.85fr; align-items: center; }
   .stack__art { width: min(100%, 330px); align-self: center; }
+}
+
+@media (max-width: 799.98px) {
+  /* En móvil las páginas fluyen (apilarlas dejaría tapada la parte baja de cada una) */
+  .stack__card { position: relative; top: auto; min-height: 0; margin-bottom: 1.6rem; }
+}
+@media (max-width: 479.98px) {
+  .mk { font-size: min(1em, 9vw); }
 }
 
 /* ---------- escalera financiera ---------- */
@@ -298,3 +307,8 @@ html.motion .marquee__track { animation: marquee 30s linear infinite; }
 .closing__cta { display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--f-sans); }
 .idx-more { margin-top: 1.8rem; }
 @media (min-width: 900px) { .closing__grid { grid-template-columns: 1.25fr 0.75fr; } }
+
+/* ---------- móviles estrechos: los titulares de líneas sin corte caben entre las guardas ---------- */
+@media (max-width: 479.98px) {
+  .assist__title, .stack__head, .frases__title, .stairs__title, .skyline__title { font-size: min(2.4rem, 9.2vw); }
+}
