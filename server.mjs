@@ -38,6 +38,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
   console.error('dist/ no existe. Ejecuta «npm run build» antes de «npm start».');
   process.exit(1);
 }
+const VERSION = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version; } catch { return 'dev'; } })();
 const chat = createChat();
 const NOT_FOUND = readFileSync(join(DIST, '404.html'));
 const NOT_FOUND_BR = existsSync(join(DIST, '404.html.br')) ? readFileSync(join(DIST, '404.html.br')) : null;
@@ -124,7 +125,7 @@ const server = createServer((req, res) => {
 
   if (url.pathname === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
-    return res.end('ok');
+    return res.end(`ok ${VERSION}`);
   }
 
   // QR impresos: antes del host canónico (el dominio corto no debe redirigir a sí mismo).

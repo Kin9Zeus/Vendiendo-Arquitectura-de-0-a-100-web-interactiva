@@ -220,6 +220,7 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.0.2** | Dic 2026 | `/healthz` informa la versión desplegada (`ok 2.0.2`) para comprobar qué corre en producción. |
 | **2.0.1** | Dic 2026 | Base de conocimiento del asistente reconstruida con la 2.ª edición (273 fragmentos con embeddings, incluidos los capítulos 7A y 7B); los capítulos tienen un id propio y las respuestas citan la etiqueta impresa («cap. 7A»). Evaluación con la IA real: 20/20 casos. |
 | **2.0.0** | Dic 2026 | Rediseño total con la identidad de la 2.ª edición: portada viva, 27 pósters del libro con su cita y su video, rascacielos, escalera y balanza animados, índice impreso, capítulos 7A y 7B, 21 páginas de capítulo con su póster, libro 3D con la nueva cubierta y QR `va` que abre el chat general. |
 | **1.2.0** | Nov 2026 | QR permanentes por capítulo para el libro impreso: dominio corto `q.uvalibros.com`, redirecciones sin caché con prueba automática, chat del capítulo al llegar desde el papel y archivos de imprenta generados. Dominio definitivo `uvalibros.com`. |
