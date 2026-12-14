@@ -15,7 +15,7 @@ export const BOOK = {
   pages: 272,
   format: 'Tapa dura con sobrecubierta',
   size: '21,7 × 15,6 cm',
-  isbn: null as string | null, // ISBN por asignar
+  isbn: '978-628-02-8201-5' as string | null, // ISBN-13 asignado (dígito de control verificado)
   firstEdition: 'septiembre de 2023',
   secondEdition: 'diciembre de 2026',
   printer: null as string | null, // empresa por definir

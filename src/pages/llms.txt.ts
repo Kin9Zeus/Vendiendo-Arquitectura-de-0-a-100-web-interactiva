@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     `- Autor: ${BOOK.author} — ${BOOK.authorRole}`,
     `- Colección: ${BOOK.collection}, ${BOOK.volume} · ${BOOK.edition}`,
-    `- Editorial: ${BOOK.publisher} (${BOOK.city}) · ${BOOK.pages} páginas · ${BOOK.format} · ${BOOK.size}`,
+    `- Editorial: ${BOOK.publisher} (${BOOK.city}) · ${BOOK.pages} páginas · ${BOOK.format} · ${BOOK.size}${BOOK.isbn ? ` · ISBN ${BOOK.isbn}` : ''}`,
     `- Incluye: acceso gratuito al Curso de Redes Sociales, Mercadeo e Instagram para Arquitectos de UVA Academia`,
     `- Compra: WhatsApp https://wa.me/${CONTACT.whatsapp} · ${CONTACT.email}`,
     '',

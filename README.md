@@ -220,6 +220,7 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.1.1** | Dic 2026 | ISBN-13 `978-628-02-8201-5` en la ficha del libro, en los datos estructurados (`Book.isbn`) y en `llms.txt`. |
 | **2.1.0** | Dic 2026 | Favicon nuevo (la etiqueta lima de la portada, legible a 16 px). Auditoría de animaciones en móvil: el rascacielos y la escalera no se animaban en pantallas pequeñas (ahora el dibujo se anima mientras está a la vista y la escalera se queda pegada arriba). Nueve pósters con piezas móviles propias (balanza, regla, taza, nube, toro, contrato, cuchillo, megáfono, dados) y movimiento suave en el resto de ilustraciones. La portada del índice ya no se queda pegada. |
 | **2.0.2** | Dic 2026 | `/healthz` informa la versión desplegada (`ok 2.0.2`) para comprobar qué corre en producción. |
 | **2.0.1** | Dic 2026 | Base de conocimiento del asistente reconstruida con la 2.ª edición (273 fragmentos con embeddings, incluidos los capítulos 7A y 7B); los capítulos tienen un id propio y las respuestas citan la etiqueta impresa («cap. 7A»). Evaluación con la IA real: 20/20 casos. |

@@ -36,6 +36,7 @@ const schema = [
     bookFormat: 'https://schema.org/Hardcover',
     bookEdition: BOOK.edition,
     numberOfPages: BOOK.pages,
+    ...(BOOK.isbn ? { isbn: BOOK.isbn.replace(/-/g, '') } : {}),
     isPartOf: { '@type': 'BookSeries', name: BOOK.collection },
     genre: ['Arquitectura', 'Negocios', 'Emprendimiento', 'Mercadeo'],
     about: ['Gestión de oficinas de arquitectura', 'Cotización de proyectos arquitectónicos', 'Mercadeo para arquitectos', 'Administración financiera', 'Inteligencia artificial aplicada a la arquitectura'],
