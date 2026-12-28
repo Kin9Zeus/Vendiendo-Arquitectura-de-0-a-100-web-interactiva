@@ -79,7 +79,7 @@ const resumen = (p) => {
     ['Medio de pago', p.mp_medio ? `Mercado Pago (${p.mp_medio})` : 'Mercado Pago'],
     ['Fecha', fechaHora(p.pagado ?? p.creado)],
     ['Entrega', `A más tardar el ${fechaLarga(prod.entregaHasta)}`],
-    ...(p.prueba ? [['Aviso', 'PEDIDO DE PRUEBA: no se cobró dinero real']] : []),
+    ...(p.prueba ? [['Aviso', 'PEDIDO DE PRUEBA de la tienda. Si se te cobró dinero real, escríbenos con este número de pedido']] : []),
   ];
 };
 

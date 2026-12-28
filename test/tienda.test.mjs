@@ -467,6 +467,39 @@ test('los pedidos de prueba no ocupan cupo real ni salen en el panel', async () 
   }
 });
 
+test('un pago real hecho en modo de prueba avisa a la tienda y sigue visible en el panel', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tienda-real-'));
+  try {
+    const ensayo = await montar({ DATA_DIR: dir, TIENDA_MODO: 'prueba' });
+    const { datos } = await ensayo.comprar('comprador@ejemplo.co');
+    await ensayo.avisar(ensayo.pagar(datos.ref, { live_mode: true }));
+    await ensayo.despachar();
+    assert.equal(ensayo.correos.enviados.filter((c) => /marca como real/.test(c.subject)).length, 1);
+    ensayo.tienda.cerrar();
+
+    const real = await montar({ DATA_DIR: dir });
+    const panel = await real.pedir('admin', { cabeceras: { Authorization: `Basic ${Buffer.from(`uva:${ADMIN}`).toString('base64')}` } });
+    assert.equal(panel.status, 200);
+    assert.ok(panel.datos.includes(datos.ref) && panel.datos.includes('<i>prueba</i>'));
+    assert.match(panel.datos, /<b>0<\/b>pagados/);
+    assert.equal(real.tienda.pedidos.filasPedidos().length, 0);
+    real.tienda.cerrar();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('los intentos sin pago, también los pendientes abandonados, se borran a los 60 días', async () => {
+  const t = await montar();
+  const sinPagar = await t.comprar('uno@ejemplo.co');
+  const pendiente = await t.comprar('dos@ejemplo.co');
+  await t.avisar(t.pagar(pendiente.datos.ref, { status: 'pending' }));
+  assert.equal(t.tienda.pedidos.filasPedidos().length, 2);
+  t.reloj.avanzar(61 * 86_400_000);
+  await t.tienda.pedidos.mantenimiento();
+  assert.deepEqual(t.tienda.pedidos.filasPedidos().filter((p) => [sinPagar.datos.ref, pendiente.datos.ref].includes(p.pedido)), []);
+});
+
 test('cerrada por decisión o por fecha, el pedido ya pagado todavía recibe los datos de envío', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'tienda-cierre-'));
   try {

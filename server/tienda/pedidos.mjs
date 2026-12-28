@@ -182,6 +182,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
         encolar(`venta:${ref}`, ref, plantillas.tiendaPago(pagado, { para: cfg.correoTienda, correo }));
         if (sobrecupo) alertar(pagado, `Venta por encima del cupo de ${PRODUCTOS[p.sku].cupo}: se confirmó al comprador con precio de preventa; cuenta este ejemplar extra`, 'sobrecupo');
         if (pago.live_mode === false && !prueba) alertar(pagado, 'Mercado Pago marca este pago como de prueba (sin dinero real)', `prueba:${id}`);
+        if (pago.live_mode === true && pagado.prueba) alertar(pagado, 'Mercado Pago marca como real un pago hecho en modo de prueba: si no era un ensayo, atiéndelo a mano y revisa TIENDA_MODO', `real:${id}`);
         return 'pagado';
       }
 
@@ -347,13 +348,14 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
       db.run('UPDATE pedidos SET recordado = ? WHERE ref = ?', t, p.ref);
     }
     // Minimización: los intentos sin pago se borran a los 60 días
-    db.run("DELETE FROM pedidos WHERE estado IN ('creado','rechazado') AND creado < ?", t - 60 * DIA);
+    db.run("DELETE FROM pedidos WHERE estado IN ('creado','rechazado','pendiente') AND creado < ?", t - 60 * DIA);
     db.run('DELETE FROM correos WHERE enviado IS NOT NULL AND enviado < ?', t - 60 * DIA);
   }
 
   /* ---------------------------------------------------------------- exportación */
-  function filasPedidos() {
-    return db.all('SELECT * FROM pedidos WHERE prueba = ? ORDER BY creado', prueba).map((p) => {
+  /** Por defecto solo el modo actual; el panel pide todos para que ningún pago quede escondido. */
+  function filasPedidos({ todos = false } = {}) {
+    return db.all('SELECT * FROM pedidos WHERE (? = 1 OR prueba = ?) ORDER BY creado', todos ? 1 : 0, prueba).map((p) => {
       const e = p.envio_cif ? cofre.descifrar(p.envio_cif) : {};
       return {
         pedido: p.ref, creado: p.creado, estado: p.estado, prueba: p.prueba ? 'sí' : '', sobrecupo: p.sobrecupo ? 'SÍ' : '',

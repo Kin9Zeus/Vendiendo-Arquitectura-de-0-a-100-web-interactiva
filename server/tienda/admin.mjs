@@ -10,7 +10,8 @@ const fecha = (ms) => (ms ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'short
 export const CSP_ADMIN = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 export function paginaAdmin({ estado, pedidos, pqr }) {
-  const pagados = pedidos.filter((p) => p.estado === 'pagado');
+  // Los totales cuentan solo el modo actual; la tabla muestra todo, con su etiqueta
+  const pagados = pedidos.filter((p) => p.estado === 'pagado' && Boolean(p.prueba) === estado.prueba);
   const filas = [...pedidos].reverse().filter((p) => p.estado !== 'creado').map((p) => `<tr>
 <td><b>${esc(p.pedido)}</b>${p.prueba ? ' <i>prueba</i>' : ''}${p.sobrecupo ? ' <i>sobre cupo</i>' : ''}</td>
 <td>${esc(fecha(p.pagado ?? p.creado))}</td><td>${esc(p.estado)}</td>

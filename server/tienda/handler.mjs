@@ -268,7 +268,7 @@ export function crearTienda(env = process.env, deps = {}) {
       exigirAdmin(req);
       exigirTienda();
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP_ADMIN, 'Referrer-Policy': 'no-referrer' });
-      res.end(paginaAdmin({ estado: pedidos.estado(), pedidos: pedidos.filasPedidos(), pqr: pedidos.filasPQR() }));
+      res.end(paginaAdmin({ estado: pedidos.estado(), pedidos: pedidos.filasPedidos({ todos: true }), pqr: pedidos.filasPQR() }));
     },
 
     'POST admin/pqr': async (req, res) => {
