@@ -1,9 +1,17 @@
 {
   "name": "vendiendo-arquitectura-web",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "description": "Sitio oficial del libro «Vendiendo arquitectura de 0 a 100» de Sebastián Arias Duque · Editorial UVA.",
   "type": "module",
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 121",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "samsung >= 22"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },

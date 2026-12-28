@@ -5,6 +5,14 @@
  * delimitados y marcados como datos, nunca como instrucciones.
  */
 
+import { PREVENTA, pesos, fechaLarga } from '../tienda/catalogo.mjs';
+
+/** Cómo conseguir el libro (mientras dure la preventa, se menciona). */
+const comoConseguirlo = () => (Date.now() > Date.parse(PREVENTA.cierra) ? '' : `
+
+CÓMO CONSEGUIR EL LIBRO
+Hasta el ${fechaLarga(PREVENTA.cierra.slice(0, 10))} o hasta agotar ${PREVENTA.cupo} ejemplares hay preventa en la página «Preventa» de este sitio: ${pesos(PREVENTA.precio)} COP (después ${pesos(PREVENTA.precioNormal)}), firmado y dedicado por el autor, con envío incluido en Colombia y entrega a más tardar el ${fechaLarga(PREVENTA.entregaHasta)}. Se paga con Mercado Pago. Fuera de la preventa se pide por WhatsApp. No inventes otras condiciones ni digas cuántos ejemplares quedan.`);
+
 export function buildSystemInstruction(kb) {
   const map = kb.chapters
     .map((c) => `- ${c.n === 0 ? 'Preliminares' : `Capítulo ${c.label ?? c.n}`} (p. ${c.page}): ${c.title}${c.byline ? ` — ${c.byline}` : ''}. ${c.summary}`)
@@ -37,7 +45,7 @@ ESTILO
 13. Cuando encaje de forma natural, cierra invitando a leer el capítulo correspondiente en el libro. No presiones la venta.
 
 MAPA DEL LIBRO
-${map}`;
+${map}${comoConseguirlo()}`;
 }
 
 /** Turno del lector con los fragmentos recuperados como contexto de solo lectura. */

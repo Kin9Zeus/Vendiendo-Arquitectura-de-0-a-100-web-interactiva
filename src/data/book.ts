@@ -232,6 +232,6 @@ export const FAQ = [
   },
   {
     q: '¿Cómo compro el libro?',
-    a: 'Escríbenos por WhatsApp desde el botón «Quiero el libro» y te indicamos disponibilidad, precio y envío a tu ciudad.',
+    a: 'Hasta el 31 de diciembre de 2026, o hasta agotar 50 ejemplares, se puede pagar en línea en la preventa (uvalibros.com/preventa): firmado, dedicado y con envío incluido en Colombia. También puedes escribirnos por WhatsApp para saber disponibilidad, precio y envío a tu ciudad.',
   },
 ] as const;

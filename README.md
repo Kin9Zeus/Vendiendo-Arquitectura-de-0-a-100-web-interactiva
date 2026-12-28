@@ -77,7 +77,7 @@ Este repositorio contiene su **sitio oficial**. La 2.ª edición (diciembre de 2
 | 9 | **Autor, curso incluido, ficha y preguntas** | Sticker del autor, libro 3D que gira con el scroll y acordeón accesible. |
 | 10 | **Cierre** | La contraportada: «Nadie nos enseñó a vender arquitectura.» |
 
-Además: **21 páginas de capítulo** (los 19 más el 7A y el 7B), cada una abierta con su póster, un índice completo con resúmenes, páginas legales (privacidad, términos y cookies) y una **404 propia** que se sale de la escala: *404 / 100*.
+Además: **21 páginas de capítulo** (los 19 más el 7A y el 7B), cada una abierta con su póster, un índice completo con resúmenes, páginas legales (privacidad, términos y cookies), una **404 propia** que se sale de la escala: *404 / 100*, y páginas propias para los demás códigos de error (400, 401, 403, 405, 408, 429, 500, 502 y 503).
 
 <table>
   <tr>
@@ -93,6 +93,31 @@ Además: **21 páginas de capítulo** (los 19 más el 7A y el 7B), cada una abie
     <td width="50%" align="center"><img src="docs/screenshots/movil.png" alt="Portada en móvil" width="46%" /></td>
   </tr>
 </table>
+
+---
+
+## Preventa en línea — `/preventa`
+
+Una landing con la misma identidad para vender la preventa: 50 ejemplares firmados y dedicados, con pago en **Mercado Pago** (solo Colombia).
+
+<div align="center">
+<img src="docs/screenshots/preventa.png" alt="Landing de la preventa: «Llévate el libro firmado y dedicado», precio de preventa y la cubierta del libro en 3D con un sello de 50 libros firmados" width="100%" />
+</div>
+
+- **Cuenta regresiva, cupos en vivo y vista previa de la dedicatoria.** Cada ejemplar es un lomo que se apaga al venderse.
+- **Primero el pago, después los datos.** La dirección solo se pide cuando Mercado Pago confirma el pago; el comprador entra a su pedido con una cookie de su navegador o con el enlace firmado del correo.
+- **El servidor no confía en el navegador.** El precio sale del catálogo del servidor y cada pago se consulta a la API de Mercado Pago (valor, moneda, referencia) antes de marcar un pedido como pagado. Los avisos se verifican con su firma HMAC y los reembolsos se concilian a diario.
+- **Datos cifrados.** Los pedidos se guardan en SQLite (`node:sqlite`) con los datos personales en AES-256-GCM.
+- **Correos y panel.** Confirmación al comprador, aviso de venta y datos de envío a la editorial, y un panel con contraseña que exporta CSV.
+- **Cumplimiento colombiano.** Condiciones según la Ley 1480 de 2011 (retracto, reversión del pago, entrega), autorización de datos según la Ley 1581 de 2012 y un canal de PQR con número de radicado.
+- **Cierra sola** el 31 de diciembre de 2026 o al agotar los cupos; el sitio vuelve a ofrecer la compra por WhatsApp.
+
+Para probar todo el recorrido sin cuentas reales:
+
+```bash
+npm run build
+npm run sim      # tienda en http://localhost:8080 con un Mercado Pago y un correo simulados
+```
 
 ---
 
@@ -118,7 +143,8 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 |---|---|
 | Framework | **Astro 7** en modo estático: HTML prerenderizado, cero JS por defecto, imágenes AVIF/WebP responsivas |
 | Movimiento | **GSAP 3.15** (ScrollTrigger, SplitText) + **Lenis** para scroll suave, sincronizados en un solo ticker |
-| Servidor | **Node.js** + `sirv` (única dependencia de producción); API del asistente sin SDK, con `fetch` y SSE |
+| Servidor | **Node.js** + `sirv` (única dependencia de producción); API del asistente y de la tienda sin SDK, con `fetch` y SSE |
+| Tienda | **Mercado Pago** Checkout Pro, `node:sqlite` en un volumen y correo por la API de **Resend** |
 | IA | **Gemini API** (`gemini-3.5-flash-lite`, respaldo `gemini-3.1-flash-lite`) + `gemini-embedding-001` |
 | Calidad | Pruebas con `node:test`: unidades de seguridad y límites + integración contra un Gemini simulado |
 | Infraestructura | **Docker** multi-etapa en **Railway**, dominio en GoDaddy |
@@ -134,10 +160,11 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 ### Seguridad
 - **Content-Security-Policy con hashes SHA-256** generados en el build: sin `unsafe-inline`, sin estilos en línea, sin terceros.
 - Cabeceras: HSTS con *preload*, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` restrictiva, COOP/CORP, `Origin-Agent-Cluster`.
-- Servidor endurecido: solo `GET`/`HEAD`, protección contra *path traversal*, redirección 301 a host canónico HTTPS y URLs limpias, 404 real, timeouts y *healthcheck*.
-- Sin cookies, sin almacenamiento en el navegador, sin formularios ni analítica de terceros.
+- Servidor endurecido: los archivos solo aceptan `GET`/`HEAD` (`POST` únicamente en las API), protección contra *path traversal*, redirección 301 a host canónico HTTPS y URLs limpias, errores con su código real, timeouts y *healthcheck*.
+- Sin analítica ni scripts de terceros y sin almacenamiento en el navegador. La única cookie es la del pedido de la preventa (`__Host-`, `HttpOnly`, `Secure`, `SameSite`).
+- Formularios de la tienda: verificación de `Origin`, solo JSON, validación en el servidor, campo trampa, límites por dirección y expresiones regulares a prueba de ReDoS. Los registros no guardan datos personales.
 - API del asistente: verificación de `Origin` y `Sec-Fetch-Site`, solo JSON, límite de tamaño del cuerpo, `Retry-After` en 429, cancelación aguas arriba si el usuario cierra, y la clave de la IA solo en el servidor, enviada por cabecera.
-- Contenedor sin privilegios (`USER node`) e instalación de producción con `npm ci --omit=dev`.
+- El contenedor prepara el volumen y baja a un usuario sin privilegios antes de abrir el puerto; instalación de producción con `npm ci --omit=dev`.
 
 ### SEO y GEO
 - Datos estructurados: `Book` (con los 19 `Chapter`), `Person`, `Organization`, `FAQPage`, `BreadcrumbList`, `ItemList`.
@@ -148,6 +175,11 @@ Al final de cada capítulo del libro impreso hay un QR que abre la página de es
 - Política de privacidad y tratamiento de datos conforme a la **Ley 1581 de 2012** (Colombia), con apartados para **RGPD** y **CCPA**, transferencias internacionales y plazos de respuesta.
 - Términos de uso con condiciones del asistente: mayoría de edad, uso aceptable, no asesoría profesional y derechos del consumidor (**Ley 1480 de 2011**).
 - Política de cookies y aviso explícito de interacción con IA, con consentimiento antes del primer mensaje.
+- Preventa: condiciones de compra, derecho de retracto, reversión del pago y canal de peticiones, quejas y reclamos con radicado.
+
+### Compatibilidad
+- Piso de navegadores (`browserslist`): Chrome y Edge 111, Firefox 121, Safari e iOS 16.4, Samsung Internet 22.
+- La preventa se revisó de 280 a 3840 px (también en apaisado) sin desborde horizontal en Chrome, Firefox y WebKit, incluido el recorrido de compra completo contra el simulador.
 
 ### Accesibilidad
 - HTML semántico con *landmarks*, enlace para saltar al contenido, foco visible y navegación completa por teclado.
@@ -167,28 +199,33 @@ src/
 ├── assets/art/           Ilustraciones: pósters sin texto y piezas vectoriales (SVG)
 ├── layouts/Base.astro    <head>: SEO, Open Graph, JSON-LD y arranque
 ├── components/           Nav, Footer, portada viva, póster, índice, libro 3D
-├── pages/                Inicio, capítulos, 404, legales, robots.txt, llms.txt
+├── pages/                Inicio, capítulos, preventa, errores, legales, robots.txt, llms.txt
 ├── scripts/main.ts       Arranque: Lenis, regla, menú, resaltador, capítulos
 ├── scripts/home.ts       Portada y secciones del inicio (carga diferida)
 ├── scripts/chat.ts       Cliente del asistente (carga diferida)
+├── scripts/preventa.ts   Landing de la preventa (y pedido.ts, pqr.ts, tienda.ts)
 └── styles/               Sistema de diseño y estilos del asistente
 server/chat/              API del asistente: recuperación, Gemini, límites, guardas
 server/data/kb.enc        Base de conocimiento cifrada
+server/tienda/            Catálogo, pedidos, Mercado Pago, correos, PQR, cifrado y panel
 server/qr-links.mjs       Enlaces permanentes de los QR impresos
 server.mjs                Servidor de producción
 scripts/                  Extracción de arte del PDF, precompresión, base de conocimiento y QR
 print/qr/                 QR listos para imprenta (SVG, PNG, índice y hoja de prueba)
-test/                     Pruebas unitarias y de integración
+test/                     Pruebas unitarias y de integración (asistente, QR, tienda y servidor)
 ```
 
 ## Desarrollo
+
+Requiere Node.js 22.13 o posterior.
 
 ```bash
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # build estático + brotli/gzip
 npm start          # servidor de producción en $PORT (8080)
-npm test           # pruebas del asistente y de los QR
+npm test           # pruebas del asistente, los QR, la tienda y el servidor
+npm run sim        # preventa completa en local con pagos y correos simulados
 npm run qr         # regenera los QR de imprenta en print/qr/
 node scripts/chat-eval.mjs   # evaluación con la IA real: temas del libro, temas ajenos y ataques
 npm run assets     # regenera pósters, vectores, og.jpg e iconos (requiere el PDF de imprenta, no incluido)
@@ -213,6 +250,15 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 | `KB_KEY` | — | Clave AES de la base de conocimiento |
 | `CHAT_SECRET` | — | Clave HMAC para firmar el historial |
 | `CHAT_DAILY_LIMIT` | `25` | Preguntas por visitante al día (más límites en `.env.example`) |
+| `MP_ACCESS_TOKEN` | — | Access Token de la aplicación de Mercado Pago |
+| `MP_WEBHOOK_SECRET` | — | Clave para verificar los avisos de pago |
+| `TIENDA_SECRET` | — | Cifra los pedidos y firma los enlaces (32 caracteres o más; guardar copia) |
+| `RESEND_API_KEY`, `MAIL_FROM` | — | Correo saliente con dominio verificado |
+| `TIENDA_CORREO` | `ventas@dominio.com` | Buzón que recibe las ventas y los envíos |
+| `ADMIN_CLAVE` | — | Panel `/api/tienda/admin` (16 caracteres o más) |
+| `TIENDA_MODO`, `TIENDA_CERRADA` | `prueba`, `true` | Marcar pruebas o cerrar la venta sin desplegar |
+
+La tienda necesita un **volumen** montado en el servicio para guardar los pedidos. Si falta alguna variable, queda cerrada y la web sigue ofreciendo la compra por WhatsApp.
 
 ---
 
@@ -220,6 +266,7 @@ El repositorio incluye `Dockerfile` y `railway.json` (healthcheck en `/healthz`)
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.2.0** | Dic 2026 | Preventa en línea en `/preventa`: 50 ejemplares firmados y dedicados con pago por Mercado Pago, datos de envío solo después del pago confirmado, pedidos cifrados, correos, panel de ventas, condiciones según la Ley 1480 y canal de PQR. Migas de pan, páginas propias para cada código de error, textos legales actualizados y simulador local de pagos. |
 | **2.1.1** | Dic 2026 | ISBN-13 `978-628-02-8201-5` en la ficha del libro, en los datos estructurados (`Book.isbn`) y en `llms.txt`. |
 | **2.1.0** | Dic 2026 | Favicon nuevo (la etiqueta lima de la portada, legible a 16 px). Auditoría de animaciones en móvil: el rascacielos y la escalera no se animaban en pantallas pequeñas (ahora el dibujo se anima mientras está a la vista y la escalera se queda pegada arriba). Nueve pósters con piezas móviles propias (balanza, regla, taza, nube, toro, contrato, cuchillo, megáfono, dados) y movimiento suave en el resto de ilustraciones. La portada del índice ya no se queda pegada. |
 | **2.0.2** | Dic 2026 | `/healthz` informa la versión desplegada (`ok 2.0.2`) para comprobar qué corre en producción. |

@@ -16,7 +16,7 @@ import { href } from '../config/site';
       <p>Vigente desde el {LEGAL.updated}.</p>
 
       <div class="legal__summary">
-        <p><strong>Este sitio no usa cookies.</strong> Tampoco guarda información en tu navegador (localStorage, sessionStorage ni IndexedDB) ni carga scripts de terceros. Por eso no te mostramos un aviso de cookies.</p>
+        <p><strong>Este sitio no usa cookies de seguimiento ni publicidad.</strong> Solo si compras en la preventa se guarda una cookie necesaria para mostrarte tu pedido. No usamos localStorage, sessionStorage ni IndexedDB, ni cargamos scripts de terceros. Por eso no te mostramos un aviso de cookies.</p>
       </div>
 
       <h2>Qué usa el sitio</h2>
@@ -24,6 +24,7 @@ import { href } from '../config/site';
         <table>
           <thead><tr><th>Elemento</th><th>Para qué</th><th>Duración</th></tr></thead>
           <tbody>
+            <tr><td>Cookie <code>__Host-va_pedido</code> (propia, necesaria)</td><td>Se crea solo al iniciar una compra o abrir tu pedido. Guarda el número del pedido con una firma, para que puedas verlo y dar los datos de envío. No la puede leer el JavaScript de la página.</td><td>60 días.</td></tr>
             <tr><td>Memoria de la pestaña</td><td>Mantener la conversación con el asistente mientras la página está abierta.</td><td>Hasta cerrar o recargar la página.</td></tr>
             <tr><td>Página de origen (referer) del navegador</td><td>Mostrar la animación de entrada solo cuando llegas desde otro sitio. No se guarda.</td><td>No se almacena.</td></tr>
             <tr><td>Caché HTTP del navegador</td><td>Que las páginas, fuentes e imágenes carguen más rápido en visitas siguientes. No contiene datos personales.</td><td>Según la configuración de tu navegador.</td></tr>
@@ -34,7 +35,7 @@ import { href } from '../config/site';
       <h2>Servicios externos</h2>
       <p>
         Las fuentes tipográficas e imágenes se sirven desde nuestro propio servidor: no hay Google Fonts, píxeles ni redes publicitarias. Si haces clic en WhatsApp o Instagram
-        saldrás a esos servicios, que aplican sus propias políticas de cookies.
+        saldrás a esos servicios, que aplican sus propias políticas de cookies. Lo mismo ocurre al pagar: la página de Mercado Pago usa sus propias cookies.
       </p>
 
       <h2>Cambios</h2>
