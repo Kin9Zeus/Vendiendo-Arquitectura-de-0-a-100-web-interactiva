@@ -45,7 +45,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
   process.exit(1);
 }
 const VERSION = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version; } catch { return 'dev'; } })();
-const chat = createChat();
+const chat = createChat(process.env, { preventaAbierta: () => tienda.abierta() });
 // Modo mantenimiento: MANTENIMIENTO=true muestra la página 503 (los avisos de pago siguen entrando)
 const MANTENIMIENTO = process.env.MANTENIMIENTO === 'true';
 

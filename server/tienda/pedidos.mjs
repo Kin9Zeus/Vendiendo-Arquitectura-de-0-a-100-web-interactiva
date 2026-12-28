@@ -273,7 +273,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
 
   /** Reenvía por correo el enlace de los pedidos. Responde igual exista o no el correo. */
   function reenviarEnlace(correo) {
-    const filas = db.all("SELECT * FROM pedidos WHERE correo_huella = ? AND estado IN ('pagado','pendiente') ORDER BY creado DESC LIMIT 3", cofre.huella(correo));
+    const filas = db.all("SELECT * FROM pedidos WHERE correo_huella = ? AND prueba = ? AND estado IN ('pagado','pendiente') ORDER BY creado DESC LIMIT 3", cofre.huella(correo), prueba);
     const dia = Math.floor(reloj() / HORA);
     for (const p of filas) encolar(`enlace:${p.ref}:${dia}`, p.ref, plantillas.enlace(p, { para: correo, enlace: enlaceDe(p.ref) }));
   }
@@ -333,15 +333,16 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
   async function mantenimiento() {
     const t = reloj();
     // Pagos sin aviso recibido
-    const abiertos = db.all(`SELECT ref FROM pedidos WHERE
+    // Los pedidos del otro modo se hicieron con otras credenciales: no se concilian
+    const abiertos = db.all(`SELECT ref FROM pedidos WHERE prueba = ? AND (
         (consultado < ? AND ((estado = 'pendiente' AND creado > ?) OR (estado IN ('creado','rechazado') AND creado > ?)))
-        OR (estado = 'pagado' AND consultado < ?)
-      ORDER BY consultado LIMIT 15`, t - 3 * MIN, t - 7 * DIA, t - 3 * HORA, t - DIA);
+        OR (estado = 'pagado' AND consultado < ?))
+      ORDER BY consultado LIMIT 15`, prueba, t - 3 * MIN, t - 7 * DIA, t - 3 * HORA, t - DIA);
     for (const { ref } of abiertos) {
       try { await conciliar(ref); } catch (err) { registrar.warn(`tienda: conciliación ${ref} falló (${err.status})`); }
     }
     // Recordatorio único a quien pagó y no ha dado su dirección
-    for (const p of db.all("SELECT * FROM pedidos WHERE estado = 'pagado' AND envio_cif IS NULL AND recordado IS NULL AND pagado < ?", t - DIA)) {
+    for (const p of db.all("SELECT * FROM pedidos WHERE prueba = ? AND estado = 'pagado' AND envio_cif IS NULL AND recordado IS NULL AND pagado < ?", prueba, t - DIA)) {
       encolar(`recordatorio:${p.ref}`, p.ref, plantillas.recordatorio(p, { para: correoDe(p), enlace: enlaceDe(p.ref) }));
       db.run('UPDATE pedidos SET recordado = ? WHERE ref = ?', t, p.ref);
     }
@@ -352,7 +353,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
 
   /* ---------------------------------------------------------------- exportación */
   function filasPedidos() {
-    return db.all('SELECT * FROM pedidos ORDER BY creado').map((p) => {
+    return db.all('SELECT * FROM pedidos WHERE prueba = ? ORDER BY creado', prueba).map((p) => {
       const e = p.envio_cif ? cofre.descifrar(p.envio_cif) : {};
       return {
         pedido: p.ref, creado: p.creado, estado: p.estado, prueba: p.prueba ? 'sí' : '', sobrecupo: p.sobrecupo ? 'SÍ' : '',

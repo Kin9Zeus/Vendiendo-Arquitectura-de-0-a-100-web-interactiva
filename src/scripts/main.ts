@@ -3,7 +3,7 @@
  * resaltador, revelados, páginas de capítulo, índice y asistente.
  * Lo específico de la portada y las secciones del inicio vive en ./home (carga diferida).
  */
-import { gsap, ScrollTrigger, SplitText, root, motion, finePointer, $, $$, pad3, fmt, state, initLenis } from './core';
+import { gsap, ScrollTrigger, SplitText, root, motion, finePointer, $, $$, pad3, fmt, state, initLenis, enlacesPreventa } from './core';
 
 /* ------------------------------------------------------------------ */
 function initPreloader(): Promise<void> {
@@ -313,11 +313,16 @@ function initChat(): (() => void) | null {
 /* ------------------------------------------------------------------ */
 /** Accesos a la preventa: se retiran solos cuando pasa la fecha de cierre. */
 function initPresaleLinks() {
-  const links = $$('[data-preventa-link]');
-  const cierra = Number(links[0]?.dataset.cierra);
-  if (!cierra || Date.now() <= cierra) return;
-  links.forEach((el) => { el.hidden = true; });
-  $$('[data-preventa-off]').forEach((el) => { el.hidden = false; });
+  const cierra = Number($('[data-preventa-link]')?.dataset.cierra);
+  if (!cierra) return;
+  if (Date.now() > cierra) return enlacesPreventa(false);
+  // La landing consulta el estado por su cuenta; la vista previa estática no tiene servidor
+  if ($('[data-preventa]') || import.meta.env.PUBLIC_PREVIEW === 'true') return;
+  // Agotada antes de la fecha: no se sigue anunciando el precio de preventa
+  fetch('/api/tienda/estado', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((e) => { if (e?.motivo === 'agotada' || e?.motivo === 'cerrada') enlacesPreventa(false); })
+    .catch(() => {});
 }
 
 /* ------------------------------------------------------------------ */

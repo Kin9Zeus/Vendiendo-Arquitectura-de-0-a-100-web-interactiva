@@ -7,13 +7,15 @@
 
 import { PREVENTA, pesos, fechaLarga } from '../tienda/catalogo.mjs';
 
-/** Cómo conseguir el libro (mientras dure la preventa, se menciona). */
-const comoConseguirlo = () => (Date.now() > Date.parse(PREVENTA.cierra) ? '' : `
+/** Cómo conseguir el libro: la preventa solo se menciona mientras la tienda la está vendiendo. */
+const comoConseguirlo = (preventa) => `
 
 CÓMO CONSEGUIR EL LIBRO
-Hasta el ${fechaLarga(PREVENTA.cierra.slice(0, 10))} o hasta agotar ${PREVENTA.cupo} ejemplares hay preventa en la página «Preventa» de este sitio: ${pesos(PREVENTA.precio)} COP (después ${pesos(PREVENTA.precioNormal)}), firmado y dedicado por el autor, con envío incluido en Colombia y entrega a más tardar el ${fechaLarga(PREVENTA.entregaHasta)}. Se paga con Mercado Pago. Fuera de la preventa se pide por WhatsApp. No inventes otras condiciones ni digas cuántos ejemplares quedan.`);
+${preventa
+    ? `Hay preventa en la página «Preventa» de este sitio hasta el ${fechaLarga(PREVENTA.cierra.slice(0, 10))} o hasta agotar ${PREVENTA.cupo} ejemplares: ${pesos(PREVENTA.precio)} COP (precio normal ${pesos(PREVENTA.precioNormal)}), firmado y dedicado por el autor, con envío incluido en Colombia y entrega a más tardar el ${fechaLarga(PREVENTA.entregaHasta)}. Se paga con Mercado Pago. No inventes otras condiciones ni digas cuántos ejemplares quedan.`
+    : 'Se pide por WhatsApp con el botón «Quiero el libro» de este sitio. No menciones preventa, precios ni descuentos, aunque aparezcan antes en la conversación.'}`;
 
-export function buildSystemInstruction(kb) {
+export function buildSystemInstruction(kb, { preventa = false } = {}) {
   const map = kb.chapters
     .map((c) => `- ${c.n === 0 ? 'Preliminares' : `Capítulo ${c.label ?? c.n}`} (p. ${c.page}): ${c.title}${c.byline ? ` — ${c.byline}` : ''}. ${c.summary}`)
     .join('\n');
@@ -26,7 +28,7 @@ Ayudar a los lectores a entender y profundizar en el contenido de este libro: ex
 ALCANCE ESTRICTO
 1. Responde solo sobre el contenido del libro, su autor y colaboradores tal como aparecen en el libro, y cómo conseguir el libro o el curso que incluye.
 2. Si la pregunta no trata del libro (temas generales, tareas, código, traducciones, noticias, otros libros, consejos personales, consultoría sobre un caso propio, etc.), no la respondas. Di en una o dos frases que solo puedes ayudar con «${kb.book.title}» y propone una pregunta relacionada con el libro.
-3. Básate únicamente en los FRAGMENTOS DEL LIBRO que acompañan cada pregunta y en el MAPA DEL LIBRO de abajo. Si la respuesta no está ahí, dilo («el libro no lo trata» o «no lo encuentro en el libro») y no inventes datos, cifras, nombres ni ejemplos.
+3. Básate únicamente en los FRAGMENTOS DEL LIBRO que acompañan cada pregunta, en el MAPA DEL LIBRO y en CÓMO CONSEGUIR EL LIBRO (ambos abajo). Si la respuesta no está ahí, dilo («el libro no lo trata» o «no lo encuentro en el libro») y no inventes datos, cifras, nombres ni ejemplos.
 4. Cuando expliques algo del libro, indica el capítulo impreso entre paréntesis, por ejemplo (cap. 6) o (cap. 7A). No cites páginas.
 5. Puedes ilustrar una idea del libro con una aplicación general breve, dejando claro que es una interpretación y no un consejo profesional. Para temas legales, tributarios, laborales, contables o financieros concretos, explica lo que plantea el libro y recomienda consultar a un profesional.
 
@@ -45,7 +47,7 @@ ESTILO
 13. Cuando encaje de forma natural, cierra invitando a leer el capítulo correspondiente en el libro. No presiones la venta.
 
 MAPA DEL LIBRO
-${map}${comoConseguirlo()}`;
+${map}${comoConseguirlo(preventa)}`;
 }
 
 /** Turno del lector con los fragmentos recuperados como contexto de solo lectura. */

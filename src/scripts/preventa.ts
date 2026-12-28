@@ -2,7 +2,7 @@
  * Landing de preventa: disponibilidad real, cuenta atrás, dedicatoria en vivo,
  * libro 3D, formulario en dos pasos y barra fija.
  */
-import { gsap, ScrollTrigger, motion, finePointer, $, $$, state } from './core';
+import { gsap, ScrollTrigger, motion, finePointer, $, $$, state, enlacesPreventa } from './core';
 import { api, ErrorApi, validar, limpiarErrores, errorCampo, sugerirCorreo, CORREO } from './tienda';
 
 interface Estado {
@@ -24,10 +24,21 @@ const TEXTOS: Record<string, [string, string]> = {
   no_disponible: ['El pago en línea no está disponible ahora', 'Puedes reservarlo por WhatsApp o volver en un momento.'],
 };
 
+/** Agotada o vencida ya no hay precio de preventa que anunciar ni cuenta atrás que correr. */
+function ajustarOferta(motivo: string) {
+  const definitivo = motivo === 'agotada' || motivo === 'cerrada';
+  $('.pv-price')!.hidden = definitivo;
+  $('.pv-count')!.hidden = definitivo;
+  $('.pv-meter')!.hidden = motivo === 'cerrada';
+  enlacesPreventa(!definitivo);
+}
+
 function mostrarCerrada(motivo: string) {
   cerrada = true;
+  ajustarOferta(motivo);
   const [titulo, texto] = TEXTOS[motivo] ?? TEXTOS.no_disponible;
   $('[data-closed-title]')!.textContent = titulo;
+  $('[data-closed-hero]')!.textContent = titulo;
   $('[data-closed-text]')!.textContent = texto;
   $$('[data-abierta]').forEach((e) => { e.hidden = true; });
   $$('[data-cerrada]').forEach((e) => { e.hidden = false; });
@@ -38,6 +49,7 @@ function mostrarCerrada(motivo: string) {
 function mostrarAbierta() {
   if (!cerrada) return;
   cerrada = false;
+  ajustarOferta('');
   $$('[data-abierta]').forEach((e) => { e.hidden = false; });
   $$('[data-cerrada]').forEach((e) => { e.hidden = true; });
   raiz.classList.remove('is-closed');

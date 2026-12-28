@@ -114,6 +114,7 @@ test('el precio, el cupo y los medios de pago los fija el servidor', async () =>
   const t = await montar();
   const estado = await t.pedir('estado?sku=va-preventa');
   assert.equal(estado.datos.abierta, true);
+  assert.equal(t.tienda.abierta(), true);
   assert.equal(estado.datos.restantes, 50);
   assert.equal(estado.datos.precio, 140000);
 
@@ -438,6 +439,53 @@ test('los pedidos sobreviven a un reinicio y los datos van cifrados en disco', a
   assert.equal((await dos.pedir('pedido', { cookie })).datos.estado, 'pagado');
   dos.tienda.cerrar();
   rmSync(carpeta, { recursive: true, force: true });
+});
+
+test('los pedidos de prueba no ocupan cupo real ni salen en el panel', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tienda-modo-'));
+  try {
+    const ensayo = await montar({ DATA_DIR: dir, TIENDA_MODO: 'prueba' });
+    const { datos } = await ensayo.comprar('ensayo@ejemplo.co');
+    await ensayo.avisar(ensayo.pagar(datos.ref, { live_mode: false }));
+    assert.equal((await ensayo.pedir('estado?sku=va-preventa')).datos.restantes, 49);
+    ensayo.tienda.cerrar();
+
+    const real = await montar({ DATA_DIR: dir });
+    assert.equal((await real.pedir('estado?sku=va-preventa')).datos.restantes, 50);
+    assert.equal(real.tienda.pedidos.filasPedidos().length, 0);
+    const venta = await real.comprar('real@ejemplo.co');
+    await real.avisar(real.pagar(venta.datos.ref, { id: 7001 }));
+    real.reloj.avanzar(2 * 86_400_000);
+    await real.tienda.pedidos.mantenimiento();
+    await real.despachar();
+    // El recordatorio de dirección sale para la venta real y nunca para la de prueba
+    const recordatorios = real.correos.enviados.filter((c) => /enviamos tu libro/.test(c.subject));
+    assert.deepEqual(recordatorios.map((c) => c.subject.includes(venta.datos.ref)), [true]);
+    real.tienda.cerrar();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('cerrada por decisión o por fecha, el pedido ya pagado todavía recibe los datos de envío', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tienda-cierre-'));
+  try {
+    const antes = await montar({ DATA_DIR: dir });
+    const compra = await antes.comprar();
+    await antes.avisar(antes.pagar(compra.datos.ref));
+    antes.tienda.cerrar();
+
+    const cerrada = await montar({ DATA_DIR: dir, TIENDA_CERRADA: 'true' });
+    cerrada.reloj.poner(Date.parse('2027-01-05T10:00:00-05:00'));
+    assert.equal(cerrada.tienda.abierta(), false);
+    assert.equal((await cerrada.comprar('otra@ejemplo.co')).status, 409);
+    const ver = await cerrada.pedir('pedido', { cookie: compra.cookie });
+    assert.equal(ver.datos.estado, 'pagado');
+    assert.equal((await cerrada.pedir('envio', { metodo: 'POST', cuerpo: ENVIO, cookie: compra.cookie })).status, 201);
+    cerrada.tienda.cerrar();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('firma, fechas y días hábiles', () => {

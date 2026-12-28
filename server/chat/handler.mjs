@@ -49,7 +49,14 @@ export function createChat(env = process.env, deps = {}) {
   } catch (err) {
     reason = err.message;
   }
-  const system = index ? buildSystemInstruction(index.kb) : '';
+  // Se arma por petición (dos variantes en memoria): la preventa puede cerrar o agotarse sin reiniciar
+  const variantes = new Map();
+  const instrucciones = () => {
+    let preventa = false;
+    try { preventa = Boolean(deps.preventaAbierta?.()); } catch { /* sin tienda, se ofrece WhatsApp */ }
+    if (!variantes.has(preventa)) variantes.set(preventa, buildSystemInstruction(index.kb, { preventa }));
+    return variantes.get(preventa);
+  };
   const ready = Boolean(index);
   console.log(ready
     ? `Asistente listo: ${index.size} fragmentos${index.hasEmbeddings ? ' + embeddings' : ' (solo léxico)'} · modelo ${cfg.model}`
@@ -137,7 +144,7 @@ export function createChat(env = process.env, deps = {}) {
           ...input.history.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
           { role: 'user', parts: [{ text: buildUserTurn(input.message, chunks, index.chapters) }] },
         ];
-        for await (const evt of streamAnswer(cfg, { system, contents, signal: abort.signal })) {
+        for await (const evt of streamAnswer(cfg, { system: instrucciones(), contents, signal: abort.signal })) {
           if (evt.type === 'text') {
             answer += evt.text;
             send('delta', { t: evt.text });

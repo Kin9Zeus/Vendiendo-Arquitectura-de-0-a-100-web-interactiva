@@ -119,6 +119,9 @@ test('el mapa y los fragmentos citan la etiqueta impresa (7A), no el id interno'
     chunks: [{ id: 0, ch: 8, page: 72, text: 'Un APU es la receta de una sola unidad de obra.' }],
   };
   assert.match(buildSystemInstruction(kb), /- Capítulo 7A \(p\. 71\): El APU/);
+  // La preventa (con precio) solo aparece mientras la tienda la vende
+  assert.doesNotMatch(buildSystemInstruction(kb), /140\.000|Mercado Pago/);
+  assert.match(buildSystemInstruction(kb, { preventa: true }), /140\.000[^]*Mercado Pago/);
   const ix = createIndex(kb);
   assert.match(buildUserTurn('¿qué es un APU?', kb.chunks, ix.chapters), /\[Capítulo 7A: El APU\]/);
 });

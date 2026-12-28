@@ -334,5 +334,10 @@ export function crearTienda(env = process.env, deps = {}) {
     return () => { clearInterval(a); clearInterval(b); };
   }
 
-  return { handle, lista, cfg, pedidos, cofre, iniciarTareas, cerrar: () => db?.cerrar() };
+  /** ¿Se puede comprar ahora mismo? (fecha, cupo y configuración) */
+  const abierta = () => {
+    try { return Boolean(pedidos?.estado().abierta); } catch { return false; }
+  };
+
+  return { handle, abierta, lista, cfg, pedidos, cofre, iniciarTareas, cerrar: () => db?.cerrar() };
 }

@@ -106,6 +106,8 @@ const schema = [
             </h1>
             <p class="lede">«{BOOK.title}», {BOOK.edition}, con el autógrafo y una dedicatoria de {BOOK.author}. Envío incluido a toda Colombia.</p>
 
+            <p class="pv-hero__cerrada" data-cerrada data-closed-hero hidden></p>
+
             <div class="pv-buy">
             <div class="pv-price">
               <p class="pv-price__old"><span class="sr-only">Precio normal: </span><s>{normal}</s></p>
@@ -314,7 +316,7 @@ const schema = [
                 </div>
                 <div class="pv-check">
                   <input id="f-datos" name="datos" type="checkbox" required />
-                  <label for="f-datos">Autorizo el tratamiento de mis datos para gestionar mi compra, según la <a href={href('/privacidad')} target="_blank">política de privacidad</a>.</label>
+                  <label for="f-datos">Autorizo el tratamiento de mis datos para gestionar mi compra, incluido su envío a proveedores fuera de Colombia, según la <a href={href('/privacidad')} target="_blank">política de privacidad</a>.</label>
                   <p class="campo__error" data-error="datos"></p>
                 </div>
                 <div class="pv-check">
