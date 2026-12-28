@@ -75,6 +75,7 @@ body {
   overflow-x: clip;
 }
 img, svg, picture, video { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; } /* .btn y las rejillas no deben anular el atributo */
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
@@ -312,3 +313,12 @@ html.motion [data-reveal='scale'] { transform: scale(0.9); }
 
 /* sin JS o con ?motion=0 nada se oculta ni se anima */
 html:not(.motion) *, html:not(.motion) *::before, html:not(.motion) *::after { animation: none !important; }
+
+/* ---------- impresión: sin adornos y con todo visible ---------- */
+@media print {
+  .nav, .menu, .footer, .ruler, .progress-top, .cursor, .preloader, .chat-launch, .chat, .skip-link { display: none !important; }
+  body { background: #fff; color: #000; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .mk__l { --p: 100% !important; }
+  .mk__l > span { opacity: 1 !important; transform: none !important; }
+}

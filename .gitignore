@@ -17,3 +17,6 @@ Thumbs.db
 
 # base de conocimiento en claro (contiene texto del libro)
 .kb/
+
+# datos locales de la tienda (pedidos)
+.data/

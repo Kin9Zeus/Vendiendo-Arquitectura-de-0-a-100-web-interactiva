@@ -1,0 +1,421 @@
+---
+// Landing de la preventa. Precios, cupo y fechas salen del catálogo del servidor
+// (server/tienda/catalogo.mjs); la disponibilidad real se consulta al cargar.
+import '../../styles/preventa.css';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Book3D from '../../components/Book3D.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import PosterCard from '../../components/PosterCard.astro';
+import { PREVENTA, VENDEDOR, CONDICIONES_VERSION, pesos, fechaLarga } from '../../../server/tienda/catalogo.mjs';
+import { BOOK } from '../../data/book';
+import { href, whatsappLink } from '../../config/site';
+
+const site = Astro.site!;
+const url = (p: string) => new URL(p, site).href;
+const precio = pesos(PREVENTA.precio);
+const normal = pesos(PREVENTA.precioNormal);
+const ahorro = pesos(PREVENTA.precioNormal - PREVENTA.precio);
+const entrega = fechaLarga(PREVENTA.entregaHasta);
+const cierraMs = Date.parse(PREVENTA.cierra);
+const cierraTexto = fechaLarga(PREVENTA.cierra.slice(0, 10));
+const wa = whatsappLink(`Hola, quiero el libro «${BOOK.title}» en preventa. ¿Me ayudan?`);
+
+const frases = [
+  'El trabajo es honesto, así que no les dé pena vender arquitectura.',
+  'Para ser buen arquitecto hay que saber vender.',
+  'Uno nunca acaba en una meta.',
+];
+
+const faq = [
+  { q: '¿Qué me llega?', a: `El libro impreso (${BOOK.format.toLowerCase()}, ${BOOK.pages} páginas), firmado y dedicado por ${BOOK.author}, con el acceso gratuito al Curso de Redes Sociales, Mercadeo e Instagram de UVA Academia.` },
+  { q: '¿Cuándo llega?', a: `A más tardar el ${entrega}. Si no pudiéramos cumplir, puedes cancelar y te devolvemos todo lo que pagaste en máximo 15 días calendario.` },
+  { q: '¿Cuánto cuesta el envío?', a: 'Nada: está incluido en el precio. La preventa solo entrega dentro de Colombia.' },
+  { q: '¿Cómo puedo pagar?', a: 'Con Mercado Pago: tarjeta de crédito, débito por PSE o dinero en tu cuenta de Mercado Pago. No recibimos pagos en efectivo.' },
+  { q: '¿Cuándo doy mi dirección?', a: 'Después de que el pago queda aprobado: así no entregas datos si no compras. Con PSE puede tardar unos minutos; te llega un correo con el enlace para completar el envío.' },
+  { q: '¿Necesito crear una cuenta?', a: 'No. Solo tu correo. Allí llega la confirmación y el enlace para ver tu pedido.' },
+  { q: '¿Puedo comprar varios?', a: 'Cada pedido es de un ejemplar, para dedicarlo bien. Si quieres regalar más, haz un pedido por cada persona.' },
+  { q: '¿Puedo devolverlo?', a: 'Sí. Tienes derecho de retracto durante los 5 días hábiles siguientes a la entrega, aunque el libro vaya dedicado. El envío de devolución corre por tu cuenta.' },
+  { q: '¿Me dan factura?', a: `Sí. La factura electrónica la emite ${VENDEDOR.razonSocial} y llega a tu correo.` },
+  { q: '¿Es seguro pagar aquí?', a: 'El pago se hace en la página de Mercado Pago. Nosotros nunca vemos ni guardamos los datos de tu tarjeta ni de tu banco.' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': ['Product', 'Book'],
+    '@id': url('/preventa#producto'),
+    name: BOOK.title,
+    isbn: BOOK.isbn,
+    bookEdition: BOOK.edition,
+    numberOfPages: BOOK.pages,
+    bookFormat: 'https://schema.org/Hardcover',
+    inLanguage: 'es',
+    author: { '@type': 'Person', name: BOOK.author },
+    publisher: { '@id': url('/#editorial') },
+    image: url('/og-preventa.jpg'),
+    description: PREVENTA.descripcion,
+    offers: {
+      '@type': 'Offer',
+      price: PREVENTA.precio,
+      priceCurrency: PREVENTA.moneda,
+      availability: 'https://schema.org/PreOrder',
+      priceValidUntil: PREVENTA.cierra.slice(0, 10),
+      url: url('/preventa'),
+      seller: { '@id': url('/#editorial') },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'COP' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'CO' },
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<Base
+  title={`Preventa firmada: ${precio} con envío incluido`}
+  description={`Preventa de «${BOOK.title}»: ${precio} en lugar de ${normal}, con autógrafo, dedicatoria y envío incluido en Colombia. Solo ${PREVENTA.cupo} ejemplares, hasta el ${cierraTexto}.`}
+  path="/preventa"
+  image={href('/og-preventa.jpg')}
+  imageAlt={`Preventa de ${BOOK.title}: firmado y dedicado, ${precio} con envío incluido`}
+  schema={schema}
+>
+  <div class="pv" data-preventa data-sku={PREVENTA.sku} data-cierra={cierraMs} data-cupo={PREVENTA.cupo}>
+    <p class="pv-prueba" data-prueba hidden>Modo de prueba: los pagos de esta página no son reales.</p>
+
+    <!-- ===================== portada ===================== -->
+    <section class="pv-hero bg-violet" data-pv-hero aria-labelledby="pv-title">
+      <div class="pv-hero__grid grid-bg" aria-hidden="true"></div>
+      <div class="wrap">
+        <Crumbs items={[{ label: 'Inicio', path: '/' }, { label: 'Preventa', path: '/preventa' }]} />
+        <div class="pv-hero__cols">
+          <div class="pv-hero__copy">
+            <p class="eyebrow">Preventa oficial · solo {PREVENTA.cupo} ejemplares</p>
+            <h1 class="pv-hero__title" id="pv-title">
+              <span class="mk" data-mk>
+                <span class="mk__l k-white"><span>Llévate el libro</span></span>
+                <span class="mk__l k-lime in-1"><span>firmado y</span></span>
+                <span class="mk__l k-yellow in-2"><span>dedicado.</span></span>
+              </span>
+            </h1>
+            <p class="lede">«{BOOK.title}», {BOOK.edition}, con el autógrafo y una dedicatoria de {BOOK.author}. Envío incluido a toda Colombia.</p>
+
+            <p class="pv-hero__cerrada" data-cerrada data-closed-hero hidden></p>
+
+            <div class="pv-buy">
+            <div class="pv-price">
+              <p class="pv-price__old"><span class="sr-only">Precio normal: </span><s>{normal}</s></p>
+              <p class="pv-price__now"><span class="sr-only">Precio de preventa: </span>{precio}</p>
+              <p class="pv-price__note">Ahorras {ahorro} · envío e impuestos incluidos</p>
+            </div>
+
+            <div class="pv-cta" data-abierta>
+              <a class="btn btn--lime" href="#reservar">Reservar mi ejemplar <Arrow /></a>
+              <a class="btn btn--ghost" href="#dedicatoria">Probar la dedicatoria</a>
+            </div>
+            <p class="pv-cta" data-cerrada hidden><a class="btn btn--lime" href={wa} target="_blank" rel="noopener">Escribirnos por WhatsApp <Arrow /></a></p>
+            </div>
+          </div>
+
+          <div class="pv-hero__book" data-pv-book>
+            <Book3D eager />
+            <div class="pv-seal" aria-hidden="true" data-seal>
+              <svg viewBox="0 0 200 200">
+                <defs><path id="pv-seal-ring" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0" /></defs>
+                <circle cx="100" cy="100" r="96" class="pv-seal__bg" />
+                <text class="pv-seal__ring"><textPath href="#pv-seal-ring" textLength="470">AUTOGRAFIADO · DEDICADO · PREVENTA ·</textPath></text>
+              </svg>
+              <p class="pv-seal__core"><b>50</b><span>libros<br />firmados</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-meter bg-ink">
+        <div class="wrap pv-meter__in">
+          <div class="pv-count">
+            <p class="pv-meter__label">La preventa cierra en</p>
+            <ol class="pv-count__boxes" data-count-down aria-hidden="true">
+              <li><b data-cd="d">--</b><span>días</span></li>
+              <li><b data-cd="h">--</b><span>horas</span></li>
+              <li><b data-cd="m">--</b><span>min</span></li>
+              <li><b data-cd="s">--</b><span>seg</span></li>
+            </ol>
+            <p class="pv-meter__small">{cierraTexto}, 11:59 p. m. (hora de Colombia)</p>
+          </div>
+          <div class="pv-stock">
+            <p class="pv-meter__label" data-stock-label>{PREVENTA.cupo} ejemplares de preventa</p>
+            <div class="pv-spines" data-spines aria-hidden="true">
+              {Array.from({ length: PREVENTA.cupo }, () => <i></i>)}
+            </div>
+            <p class="pv-meter__small">Cada lomo es un ejemplar. Los que se apartan se van apagando.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee bg-lime" aria-hidden="true">
+      <div class="marquee__in">
+        <div class="marquee__track">
+          {[0, 1].map(() => (
+            <>
+              <span>Preventa</span><i>_</i><span>{PREVENTA.cupo} ejemplares</span><i>_</i><span>Firmado</span><i>_</i><span>Dedicado</span><i>_</i><span>Envío incluido</span><i>_</i><span>Hasta el 31 de diciembre</span><i>_</i>
+            </>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== dedicatoria ===================== -->
+    <section class="section pv-ded bg-cream" id="dedicatoria" aria-labelledby="ded-title">
+      <div class="wrap pv-ded__cols">
+        <div class="pv-ded__copy">
+          <p class="eyebrow">Solo en la preventa</p>
+          <h2 class="display h2" id="ded-title">Así queda tu dedicatoria<span class="us" aria-hidden="true">_</span></h2>
+          <p class="prose">Escribe a nombre de quién va y mira cómo se ve en la primera página. Sirve igual si es para ti o para regalar.</p>
+          <div class="campo">
+            <label for="ded-nombre">¿A nombre de quién?</label>
+            <input id="ded-nombre" type="text" maxlength="28" autocomplete="off" placeholder="Camila" data-ded-input />
+          </div>
+          <fieldset class="pv-chips">
+            <legend>Frase de ejemplo (del libro)</legend>
+            {frases.map((f, i) => (
+              <label class="pv-chip"><input type="radio" name="frase" value={f} checked={i === 0} data-ded-frase /><span>{f}</span></label>
+            ))}
+          </fieldset>
+          <p class="pv-ded__note">Vista ilustrativa. La dedicatoria real la escribe el autor a mano; después de pagar puedes contarnos algo para que la tenga presente.</p>
+        </div>
+
+        <div class="pv-page" data-ded-page>
+          <p class="pv-page__head"><span>{BOOK.title}</span><b>{BOOK.edition}</b></p>
+          <div class="pv-page__hand" aria-live="polite">
+            <p class="pv-page__para">Para <span data-ded-name>Camila</span>:</p>
+            <p class="pv-page__frase" data-ded-text>{frases[0]}</p>
+            <svg class="pv-page__flourish" viewBox="0 0 320 70" aria-hidden="true" data-flourish>
+              <path d="M6 48c30-34 52-38 48-10s22 14 40-6 26-22 24-2-2 24 22 6 36-30 40-14-18 34 12 24 44-28 52-14 26 18 66-8" />
+              <path d="M276 56h34" />
+            </svg>
+          </div>
+          <p class="pv-page__foot">Ejemplar de preventa · de {PREVENTA.cupo}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== qué incluye ===================== -->
+    <section class="section bg-white grid-bg" aria-labelledby="inc-title">
+      <div class="wrap">
+        <p class="eyebrow">Qué incluye</p>
+        <h2 class="display h2" id="inc-title">Todo en {precio}<span class="us" aria-hidden="true">_</span></h2>
+        <ul class="pv-inc">
+          <li class="bg-violet" data-reveal>
+            <p class="pv-inc__n" aria-hidden="true">01</p>
+            <h3>El libro</h3>
+            <p>{BOOK.format}. {BOOK.pages} páginas, {BOOK.size}. ISBN {BOOK.isbn}.</p>
+          </li>
+          <li class="bg-yellow" data-reveal>
+            <p class="pv-inc__n" aria-hidden="true">02</p>
+            <h3>Autógrafo y dedicatoria</h3>
+            <p>Firmado a mano por {BOOK.author}, con tu nombre o el de quien lo reciba.</p>
+          </li>
+          <li class="bg-pink" data-reveal>
+            <p class="pv-inc__n" aria-hidden="true">03</p>
+            <h3>Curso incluido</h3>
+            <p>Redes Sociales, Mercadeo e Instagram para arquitectos, de UVA Academia. Se entra con el QR del libro.</p>
+          </li>
+          <li class="bg-lime" data-reveal>
+            <p class="pv-inc__n" aria-hidden="true">04</p>
+            <h3>Envío a tu puerta</h3>
+            <p>Sin costo, a toda Colombia. Lo recibes a más tardar el {entrega}.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== por dentro ===================== -->
+    <section class="section bg-ink" aria-labelledby="dentro-title">
+      <div class="wrap">
+        <p class="eyebrow">Por dentro</p>
+        <h2 class="display h2" id="dentro-title">Lo que vas a leer<span class="us" aria-hidden="true">_</span></h2>
+        <div class="pv-posters">
+          {['1', '6', '12'].map((k) => <PosterCard posterKey={k} size="md" sizes="(min-width: 900px) 30vw, 80vw" />)}
+        </div>
+        <p class="pv-more"><a class="link-arrow" href={href('/capitulos')}>Ver los 21 capítulos <Arrow /></a></p>
+      </div>
+    </section>
+
+    <!-- ===================== cómo funciona ===================== -->
+    <section class="section bg-blue grid-bg" aria-labelledby="pasos-title">
+      <div class="wrap">
+        <p class="eyebrow">Cómo funciona</p>
+        <h2 class="display h2" id="pasos-title">Primero pagas, luego nos dices dónde<span class="us" aria-hidden="true">_</span></h2>
+        <div class="pv-steps" data-steps>
+          <span class="pv-steps__line" aria-hidden="true"><i data-steps-line></i></span>
+          <ol>
+            <li data-reveal><b aria-hidden="true">1</b><h3>Dejas tu correo</h3><p>Revisas el pedido y aceptas las condiciones.</p></li>
+            <li data-reveal><b aria-hidden="true">2</b><h3>Pagas en Mercado Pago</h3><p>Tarjeta de crédito, PSE o saldo en Mercado Pago.</p></li>
+            <li data-reveal><b aria-hidden="true">3</b><h3>Nos das la dirección</h3><p>Con el pago aprobado: envío y datos para la dedicatoria.</p></li>
+            <li data-reveal><b aria-hidden="true">4</b><h3>Firmamos y enviamos</h3><p>Lo recibes a más tardar el {entrega}.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== reserva ===================== -->
+    <section class="section pv-reservar bg-pink" id="reservar" aria-labelledby="res-title">
+      <div class="wrap">
+        <p class="eyebrow">Tu pedido</p>
+        <h2 class="display h2" id="res-title">Aparta tu ejemplar<span class="us" aria-hidden="true">_</span></h2>
+        <div class="pv-res">
+          <div class="pv-summary" data-summary>
+            <h3>Resumen del pedido</h3>
+            <dl>
+              <div><dt>Producto</dt><dd>{BOOK.title}, {BOOK.edition}, firmado y dedicado · 1 ejemplar</dd></div>
+              <div><dt>Precio normal</dt><dd><s>{normal}</s></dd></div>
+              <div><dt>Precio de preventa</dt><dd>{precio}</dd></div>
+              <div><dt>Envío en Colombia</dt><dd>Incluido ($0)</dd></div>
+              <div class="pv-summary__total"><dt>Total, impuestos y envío incluidos</dt><dd>{precio} COP</dd></div>
+              <div><dt>Entrega</dt><dd>A más tardar el {entrega}</dd></div>
+              <div><dt>Medios de pago</dt><dd>Mercado Pago (crédito, PSE o saldo)</dd></div>
+              <div><dt>Vendedor</dt><dd>{VENDEDOR.razonSocial}, NIT {VENDEDOR.nit}</dd></div>
+              <div data-summary-correo hidden><dt>Confirmación a</dt><dd data-correo-final></dd></div>
+            </dl>
+            <p class="pv-summary__legal">Condiciones versión {CONDICIONES_VERSION}. Derecho de retracto: 5 días hábiles desde la entrega.</p>
+            <button class="btn btn--white pv-no-print" type="button" data-imprimir>Imprimir resumen</button>
+          </div>
+
+          <div class="pv-box">
+            <noscript><p class="pv-aviso">Para pagar en línea activa JavaScript, o <a href={wa}>resérvalo por WhatsApp</a>.</p></noscript>
+
+            <div class="pv-closed" data-cerrada hidden>
+              <h3 data-closed-title>La preventa no está disponible</h3>
+              <p data-closed-text>Escríbenos y te contamos cómo conseguir el libro.</p>
+              <a class="btn btn--ink" href={wa} target="_blank" rel="noopener">Escribirnos por WhatsApp <Arrow /></a>
+            </div>
+
+            <form class="pv-form" data-form novalidate data-abierta>
+              <div data-step="1">
+                <h3>Paso 1 de 2 · Tus datos</h3>
+                <div class="campo">
+                  <label for="f-correo">Tu correo</label>
+                  <input id="f-correo" name="correo" type="email" autocomplete="email" inputmode="email" maxlength="254" required />
+                  <p class="campo__ayuda">Allí llegan la confirmación y el enlace de tu pedido.</p>
+                  <p class="campo__sugerencia" data-sugerencia hidden>¿Quisiste decir <button type="button" data-usar></button>?</p>
+                  <p class="campo__error" data-error="correo"></p>
+                </div>
+                <p class="pv-trampa" aria-hidden="true"><label>No llenes este campo<input type="text" name="web" tabindex="-1" autocomplete="off" /></label></p>
+                <div class="pv-check">
+                  <input id="f-condiciones" name="condiciones" type="checkbox" required />
+                  <label for="f-condiciones">Leí y acepto las <a href={href('/preventa/condiciones')} target="_blank">condiciones de la preventa</a>, incluidos el precio, la entrega y el retracto.</label>
+                  <p class="campo__error" data-error="condiciones"></p>
+                </div>
+                <div class="pv-check">
+                  <input id="f-datos" name="datos" type="checkbox" required />
+                  <label for="f-datos">Autorizo el tratamiento de mis datos para gestionar mi compra, incluido su envío a proveedores fuera de Colombia, según la <a href={href('/privacidad')} target="_blank">política de privacidad</a>.</label>
+                  <p class="campo__error" data-error="datos"></p>
+                </div>
+                <div class="pv-check">
+                  <input id="f-mayor" name="mayor" type="checkbox" required />
+                  <label for="f-mayor">Soy mayor de 18 años.</label>
+                  <p class="campo__error" data-error="mayor"></p>
+                </div>
+                <button class="btn btn--ink pv-form__go" type="submit">Revisar pedido <Arrow /></button>
+              </div>
+
+              <div data-step="2" hidden>
+                <h3 tabindex="-1" data-step2-title>Paso 2 de 2 · Revisa y paga</h3>
+                <p>Vas a pagar <strong>{precio} COP</strong> por un ejemplar firmado y dedicado. La confirmación y el enlace para dar la dirección irán a:</p>
+                <p class="pv-form__correo" data-correo-final></p>
+                <button class="btn btn--ink pv-form__go" type="button" data-pagar>Pagar con Mercado Pago <Arrow /></button>
+                <div class="pv-form__alt">
+                  <button type="button" data-corregir>Corregir mis datos</button>
+                  <button type="button" data-cancelar>Cancelar</button>
+                </div>
+                <p class="campo__ayuda">Pasarás a la página de Mercado Pago. No vemos ni guardamos los datos de tu tarjeta.</p>
+              </div>
+              <p class="pv-form__msg" role="alert" data-msg></p>
+            </form>
+
+            <details class="pv-ya">
+              <summary>¿Ya compraste? Recupera tu enlace</summary>
+              <form data-enlace novalidate>
+                <div class="campo">
+                  <label for="f-enlace">El correo con el que pagaste</label>
+                  <input id="f-enlace" name="correo" type="email" autocomplete="email" maxlength="254" required />
+                </div>
+                <button class="btn btn--white" type="submit">Enviarme el enlace</button>
+                <p class="pv-form__msg" role="status" data-enlace-msg></p>
+              </form>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== preguntas ===================== -->
+    <section class="section bg-white" aria-labelledby="faq-title">
+      <div class="wrap faq__grid">
+        <div>
+          <p class="eyebrow">Antes de pagar</p>
+          <h2 class="display h2" id="faq-title">Preguntas<span class="us" aria-hidden="true">_</span></h2>
+        </div>
+        <div class="faq__list">
+          {faq.map((f) => (
+            <details class="faq__i">
+              <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== quién vende ===================== -->
+    <section class="pv-seller bg-cream" aria-labelledby="quien-title">
+      <div class="wrap pv-seller__cols">
+        <div>
+          <h2 id="quien-title">Quién te vende</h2>
+          <p><strong>{VENDEDOR.razonSocial}</strong> · NIT {VENDEDOR.nit}</p>
+          <p>{VENDEDOR.direccion}</p>
+          <p><a href={`mailto:${VENDEDOR.correo}`}>{VENDEDOR.correo}</a> · {VENDEDOR.telefono}</p>
+        </div>
+        <ul>
+          <li><a href={href('/preventa/condiciones')}>Condiciones de la preventa</a></li>
+          <li><a href={href('/preventa/peticiones')}>Peticiones, quejas y reclamos</a></li>
+          <li><a href={href('/preventa/peticiones#seguimiento')}>Consultar un radicado</a></li>
+          <li><a href={href('/privacidad')}>Privacidad y datos personales</a></li>
+          <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== cierre ===================== -->
+    <section class="closing bg-violet" aria-labelledby="fin-title">
+      <div class="wrap closing__grid">
+        <h2 class="display h1" id="fin-title">Cincuenta libros. Cincuenta firmas<span class="us" aria-hidden="true">.</span></h2>
+        <div class="closing__copy">
+          <p>Cuando se acaben los ejemplares de preventa, o llegue el {cierraTexto}, el libro pasa a su precio normal de {normal}.</p>
+          <p class="closing__motto serif">«{BOOK.motto}»</p>
+          <div class="closing__cta">
+            <a class="btn btn--lime" href="#reservar" data-abierta>Reservar el mío <Arrow /></a>
+            <a class="btn btn--white" href={wa} target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pv-bar" data-bar>
+      <p><b>{precio}</b><span data-bar-note>firmado · envío incluido</span></p>
+      <a class="btn btn--lime" href="#reservar">Reservar <Arrow /></a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/preventa';
+</script>

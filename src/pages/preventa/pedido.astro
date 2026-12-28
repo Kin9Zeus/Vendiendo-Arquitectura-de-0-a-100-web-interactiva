@@ -1,0 +1,150 @@
+---
+// Estado del pedido y datos de envío. Solo se abre con la cookie del pedido o con el
+// enlace firmado del correo; los datos de envío se piden cuando el pago ya está aprobado.
+import '../../styles/preventa.css';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { DEPARTAMENTOS, TIPOS_DOCUMENTO, PREVENTA, VENDEDOR, fechaLarga } from '../../../server/tienda/catalogo.mjs';
+import { href, whatsappLink } from '../../config/site';
+
+const entrega = fechaLarga(PREVENTA.entregaHasta);
+const wa = whatsappLink('Hola, tengo una duda sobre mi pedido de la preventa.');
+---
+
+<Base title="Tu pedido" description="Estado de tu pedido de la preventa." path="/preventa/pedido" noindex referrer="no-referrer">
+  <section class="pd pv bg-violet grid-bg" data-pedido>
+    <div class="wrap pd__wrap">
+      <Crumbs items={[{ label: 'Inicio', path: '/' }, { label: 'Preventa', path: '/preventa' }, { label: 'Tu pedido', path: '/preventa/pedido' }]} />
+
+      <noscript><div class="pd-card"><h1 class="display">Activa JavaScript</h1><p>Para ver tu pedido necesitas JavaScript. Si prefieres, <a href={wa}>escríbenos por WhatsApp</a>.</p></div></noscript>
+
+      <!-- cargando -->
+      <div class="pd-card" data-state="cargando" role="status">
+        <div class="pd-loader" aria-hidden="true"></div>
+        <h1 class="display">Buscando tu pedido…</h1>
+      </div>
+
+      <!-- sin sesión -->
+      <div class="pd-card" data-state="sin" hidden>
+        <h1 class="display" tabindex="-1">Abre tu pedido<span class="us" aria-hidden="true">_</span></h1>
+        <p data-sin-texto>Usa el enlace que te enviamos al correo. Si no lo encuentras (revisa también «no deseados»), te lo mandamos otra vez.</p>
+        <form data-enlace novalidate>
+          <div class="campo">
+            <label for="p-enlace">El correo con el que pagaste</label>
+            <input id="p-enlace" name="correo" type="email" autocomplete="email" maxlength="254" required />
+          </div>
+          <button class="btn btn--ink" type="submit">Enviarme el enlace <Arrow /></button>
+          <p class="pv-form__msg" role="status" data-enlace-msg></p>
+        </form>
+        <div class="pd-actions"><a class="btn btn--white" href={href('/preventa')}>Ir a la preventa</a></div>
+      </div>
+
+      <!-- sin confirmar, en proceso o rechazado -->
+      <div class="pd-card" data-state="espera" hidden>
+        <div class="pd-loader" aria-hidden="true" data-loader></div>
+        <h1 class="display" tabindex="-1" data-espera-titulo>Aún no vemos tu pago</h1>
+        <p data-espera-texto role="status"></p>
+        <dl class="pd-facts">
+          <div><dt>Pedido</dt><dd data-f="ref"></dd></div>
+          <div><dt>Confirmación a</dt><dd data-f="correo"></dd></div>
+          <div><dt>Total</dt><dd data-f="total"></dd></div>
+        </dl>
+        <div class="pd-actions">
+          <a class="btn btn--ink" href="#" data-pagar hidden>Ir a pagar <Arrow /></a>
+          <button class="btn btn--white" type="button" data-actualizar>Actualizar estado</button>
+          <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener">Necesito ayuda</a>
+        </div>
+      </div>
+
+      <!-- pagado: datos de envío -->
+      <div data-state="pagado" hidden>
+        <div class="pd-card">
+          <p class="pd-stamp" data-sello>Pagado</p>
+          <h1 class="display" tabindex="-1">¡Tu libro está apartado!</h1>
+          <p>Te enviamos la confirmación a <strong data-f="correo"></strong>. Lo recibes a más tardar el <strong>{entrega}</strong>.</p>
+          <dl class="pd-facts">
+            <div><dt>Pedido</dt><dd data-f="ref"></dd></div>
+            <div><dt>Producto</dt><dd data-f="producto"></dd></div>
+            <div><dt>Total pagado (envío e impuestos incluidos)</dt><dd data-f="total"></dd></div>
+            <div><dt>Fecha del pago</dt><dd data-f="pagado"></dd></div>
+          </dl>
+        </div>
+
+        <div class="pd-card" data-envio-form hidden>
+          <h2>Ahora, ¿a dónde lo enviamos?<span class="us" aria-hidden="true">_</span></h2>
+          <p>Estos datos se usan para el envío, la dedicatoria y la factura electrónica.</p>
+          <form data-envio novalidate>
+            <div class="pd-grid">
+              <fieldset>
+                <legend>Quién recibe</legend>
+                <div class="campo campo--full"><label for="e-nombre">Nombre completo</label><input id="e-nombre" name="nombre" autocomplete="name" maxlength="90" required /><p class="campo__error" data-error="nombre"></p></div>
+                <div class="campo"><label for="e-tipo">Tipo de documento</label>
+                  <select id="e-tipo" name="tipoDoc" required>{TIPOS_DOCUMENTO.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+                  <p class="campo__error" data-error="tipoDoc"></p></div>
+                <div class="campo"><label for="e-doc">Número de documento</label><input id="e-doc" name="documento" inputmode="text" autocomplete="off" maxlength="20" required /><p class="campo__error" data-error="documento"></p></div>
+                <div class="campo campo--full"><label for="e-tel">Celular o teléfono</label><input id="e-tel" name="telefono" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="18" required /><p class="campo__error" data-error="telefono"></p></div>
+              </fieldset>
+              <fieldset>
+                <legend>Dirección en Colombia</legend>
+                <div class="campo"><label for="e-dep">Departamento</label>
+                  <select id="e-dep" name="departamento" autocomplete="address-level1" required><option value="">Elige…</option>{DEPARTAMENTOS.map((d) => <option value={d}>{d}</option>)}</select>
+                  <p class="campo__error" data-error="departamento"></p></div>
+                <div class="campo"><label for="e-ciudad">Ciudad o municipio</label><input id="e-ciudad" name="ciudad" autocomplete="address-level2" maxlength="60" required /><p class="campo__error" data-error="ciudad"></p></div>
+                <div class="campo campo--full"><label for="e-dir">Dirección</label><input id="e-dir" name="direccion" autocomplete="address-line1" maxlength="120" required /><p class="campo__error" data-error="direccion"></p></div>
+                <div class="campo campo--full"><label for="e-comp">Apartamento, torre, barrio (opcional)</label><input id="e-comp" name="complemento" autocomplete="address-line2" maxlength="120" /><p class="campo__error" data-error="complemento"></p></div>
+                <div class="campo campo--full"><label for="e-ind">Indicaciones para la entrega (opcional)</label><input id="e-ind" name="indicaciones" maxlength="200" /><p class="campo__error" data-error="indicaciones"></p></div>
+              </fieldset>
+              <fieldset>
+                <legend>Tu dedicatoria</legend>
+                <div class="campo campo--full"><label for="e-para">¿A nombre de quién va?</label><input id="e-para" name="dedicatoriaPara" maxlength="60" required /><p class="campo__error" data-error="dedicatoriaPara"></p></div>
+                <div class="campo campo--full"><label for="e-nota">Algo que el autor deba tener presente (opcional)</label><textarea id="e-nota" name="dedicatoriaNota" maxlength="140" rows="3"></textarea><p class="campo__ayuda"><span data-cuenta>0</span>/140</p><p class="campo__error" data-error="dedicatoriaNota"></p></div>
+              </fieldset>
+              <div class="pv-check">
+                <input id="e-ok" name="confirmo" type="checkbox" required />
+                <label for="e-ok">Revisé los datos y son correctos.</label>
+                <p class="campo__error" data-error="confirmo"></p>
+              </div>
+            </div>
+            <button class="btn btn--ink pv-form__go" type="submit">Guardar datos de envío <Arrow /></button>
+            <p class="pv-form__msg" role="alert" data-envio-msg></p>
+          </form>
+        </div>
+
+        <div class="pd-card" data-envio-listo hidden>
+          <h2 tabindex="-1">Todo listo<span class="us" aria-hidden="true">_</span></h2>
+          <p>Ya tenemos los datos de envío. Si algo quedó mal, escríbenos antes de que despachemos.</p>
+          <dl class="pd-facts">
+            <div><dt>Recibe</dt><dd data-f="nombre"></dd></div>
+            <div><dt>Destino</dt><dd data-f="destino"></dd></div>
+            <div><dt>Dedicatoria para</dt><dd data-f="dedicatoria"></dd></div>
+          </dl>
+          <div class="pd-actions">
+            <button class="btn btn--white" type="button" data-imprimir>Imprimir comprobante</button>
+            <a class="btn btn--ink" href={href('/capitulos')}>Ir leyendo el índice <Arrow /></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- revisión, reembolso o contracargo -->
+      <div class="pd-card" data-state="otro" hidden>
+        <h1 class="display" tabindex="-1" data-otro-titulo></h1>
+        <p data-otro-texto></p>
+        <dl class="pd-facts"><div><dt>Pedido</dt><dd data-f="ref"></dd></div></dl>
+        <div class="pd-actions">
+          <a class="btn btn--ink" href={wa} target="_blank" rel="noopener">Escribirnos</a>
+          <a class="btn btn--white" href={href('/preventa/peticiones')}>Radicar una solicitud</a>
+        </div>
+      </div>
+
+      <p class="pd-card">
+        {VENDEDOR.razonSocial} · NIT {VENDEDOR.nit} · <a href={`mailto:${VENDEDOR.correo}`}>{VENDEDOR.correo}</a> ·
+        <a href={href('/preventa/condiciones')}>Condiciones</a> · <a href={href('/preventa/peticiones')}>Peticiones, quejas y reclamos</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/pedido';
+</script>

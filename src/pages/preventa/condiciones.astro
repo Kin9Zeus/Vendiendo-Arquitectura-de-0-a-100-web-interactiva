@@ -1,0 +1,120 @@
+---
+// Condiciones generales de la preventa (Ley 1480 de 2011, arts. 46, 47, 50, 51 y 52).
+// Precios, cupo y fechas salen del catálogo. Si cambias el texto, sube CONDICIONES_VERSION.
+import '../../styles/preventa.css';
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { PREVENTA, VENDEDOR, CONDICIONES_VERSION, pesos, fechaLarga } from '../../../server/tienda/catalogo.mjs';
+import { BOOK } from '../../data/book';
+import { href } from '../../config/site';
+
+const precio = pesos(PREVENTA.precio);
+const normal = pesos(PREVENTA.precioNormal);
+const entrega = fechaLarga(PREVENTA.entregaHasta);
+const cierre = fechaLarga(PREVENTA.cierra.slice(0, 10));
+const version = fechaLarga(CONDICIONES_VERSION);
+---
+
+<Base title="Condiciones de la preventa" description={`Precio, entrega, pago, retracto, garantía y reclamos de la preventa de «${BOOK.title}».`} path="/preventa/condiciones">
+  <section class="pq pv bg-white">
+    <div class="wrap prose legal">
+      <Crumbs items={[{ label: 'Inicio', path: '/' }, { label: 'Preventa', path: '/preventa' }, { label: 'Condiciones', path: '/preventa/condiciones' }]} />
+      <p class="eyebrow">Legal · versión {CONDICIONES_VERSION}</p>
+      <h1 class="display">Condiciones de la preventa<span class="us" aria-hidden="true">_</span></h1>
+      <p>Vigentes desde el {version}. Léelas antes de pagar; puedes imprimirlas o guardarlas como PDF.</p>
+      <p class="doc-actions"><button class="btn btn--white" type="button" data-imprimir>Imprimir o guardar en PDF</button></p>
+
+      <div class="legal__summary">
+        <p><strong>En corto:</strong> {precio} por el libro firmado y dedicado, con envío e impuestos incluidos; {PREVENTA.cupo} ejemplares; hasta el {cierre}; entrega a más tardar el {entrega}; puedes retractarte 5 días hábiles después de recibirlo.</p>
+      </div>
+
+      <h2>1. Quién vende</h2>
+      <p>
+        <strong>{VENDEDOR.razonSocial}</strong> ({VENDEDOR.marca}), NIT {VENDEDOR.nit}. Dirección de notificación judicial: {VENDEDOR.direccion}.
+        Correo: <a href={`mailto:${VENDEDOR.correo}`}>{VENDEDOR.correo}</a>. Teléfono: {VENDEDOR.telefono}.
+      </p>
+
+      <h2>2. Qué compras</h2>
+      <p>
+        Un ejemplar impreso de «{BOOK.title}», {BOOK.edition}, de {BOOK.author}, {BOOK.publisher}. {BOOK.format}, {BOOK.pages} páginas, {BOOK.size}{BOOK.weight ? `, ${BOOK.weight}` : ''}.
+        ISBN {BOOK.isbn}. Incluye autógrafo y dedicatoria del autor y el acceso gratuito al Curso de Redes Sociales, Mercadeo e Instagram de UVA Academia, al que se entra con el código QR del interior.
+        Las imágenes de la página son ilustrativas y no están a escala.
+      </p>
+
+      <h2>3. Precio, cupo y vigencia</h2>
+      <ul>
+        <li>Precio de preventa: <strong>{precio} COP</strong> por ejemplar, con impuestos y envío incluidos. No hay cargos adicionales de nuestra parte.</li>
+        <li>Precio normal después de la preventa: {normal} COP.</li>
+        <li>Hay <strong>{PREVENTA.cupo} ejemplares</strong> a precio de preventa. La oferta vale hasta que se agoten o hasta el {cierre} a las 11:59 p. m. (hora de Colombia), lo que ocurra primero.</li>
+        <li>Cada pedido es de un ejemplar. El cupo se asigna cuando el pago queda aprobado.</li>
+        <li>Un pago iniciado antes del cierre que se apruebe después se respeta. Si por pagos simultáneos se aprueba uno por encima del cupo, también se respeta.</li>
+      </ul>
+
+      <h2>4. Cómo se compra</h2>
+      <ol>
+        <li>Escribes tu correo, aceptas estas condiciones, autorizas el tratamiento de datos y declaras ser mayor de edad.</li>
+        <li>Revisas el resumen del pedido; puedes corregirlo, imprimirlo o cancelarlo.</li>
+        <li>Pagas en la página de Mercado Pago.</li>
+        <li>Con el pago aprobado recibes el acuse de recibo por correo, a más tardar el día siguiente, con el precio, la forma de pago y el plazo de entrega.</li>
+        <li>Completas los datos de envío y de la dedicatoria en el enlace que te enviamos.</li>
+      </ol>
+
+      <h2>5. Medios de pago</h2>
+      <p>Mercado Pago: tarjeta de crédito, débito por PSE o saldo en Mercado Pago. No se reciben pagos en efectivo. No vemos ni guardamos los datos de tu tarjeta o de tu banco.</p>
+
+      <h2>6. Entrega</h2>
+      <ul>
+        <li>Solo se entrega en Colombia, sin costo de envío, a la dirección que indiques.</li>
+        <li>Lo recibes <strong>a más tardar el {entrega}</strong>. Si no hay disponibilidad o no cumplimos ese plazo, te avisamos y puedes terminar la compra: devolvemos todo lo pagado, sin descuentos, en máximo 15 días calendario.</li>
+        <li>Envíanos los datos de envío lo antes posible: sin ellos no podemos despachar. Si la dirección que diste es errada, coordinamos contigo un nuevo envío.</li>
+      </ul>
+
+      <h2>7. Autógrafo y dedicatoria</h2>
+      <p>El autor escribe a mano una dedicatoria con el nombre que indiques y decide su texto. Puedes contarle algo para tenerlo presente. No se escriben mensajes ofensivos, ilegales o publicitarios.</p>
+
+      <h2 id="retracto">8. Derecho de retracto</h2>
+      <ul>
+        <li>Puedes retractarte dentro de los <strong>5 días hábiles</strong> siguientes a la entrega (art. 47 de la Ley 1480 de 2011), aunque el libro vaya dedicado.</li>
+        <li>Debes devolver el libro por el mismo medio y en las mismas condiciones en que lo recibiste. Los costos de la devolución son tuyos.</li>
+        <li>Te reintegramos todo lo pagado, sin descuentos ni retenciones, en máximo 15 días calendario.</li>
+      </ul>
+
+      <h2>9. Reversión del pago</h2>
+      <p>
+        Si pagaste por medio electrónico y hubo fraude, la operación no la solicitaste, no recibiste el libro, llegó distinto de lo pedido o defectuoso, puedes pedir la reversión (art. 51 de la Ley 1480):
+        dentro de los 5 días hábiles siguientes a que lo notes, preséntanos la queja, devuelve el libro cuando aplique y avisa a tu banco o emisor del medio de pago.
+      </p>
+
+      <h2>10. Garantía</h2>
+      <p>El libro tiene garantía legal de un año por defectos de impresión o encuadernación. Si llega dañado, avísanos con fotos y lo reponemos sin costo o devolvemos el dinero.</p>
+
+      <h2>11. Peticiones, quejas y reclamos</h2>
+      <p>
+        Radícalos en <a href={href('/preventa/peticiones')}>el canal de peticiones, quejas y reclamos</a>: recibes número, fecha y hora, y puedes <a href={href('/preventa/peticiones#seguimiento')}>consultar el estado</a>.
+        Respondemos en máximo 15 días hábiles. También puedes escribir a {VENDEDOR.correo} o acudir a la
+        <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a>, autoridad de protección al consumidor en Colombia.
+      </p>
+
+      <h2>12. Factura</h2>
+      <p>La factura electrónica la emite {VENDEDOR.razonSocial} a nombre de la persona y el documento registrados en los datos de envío, y llega al correo del pedido.</p>
+
+      <h2>13. Datos personales</h2>
+      <p>Tratamos tus datos para gestionar la compra, el envío, la factura y tus solicitudes, como explica la <a href={href('/privacidad')}>política de privacidad</a>.</p>
+
+      <h2>14. Menores de edad</h2>
+      <p>La compra es solo para mayores de 18 años. Un menor necesita que la haga su madre, padre o representante.</p>
+
+      <h2>15. Ley aplicable y cambios</h2>
+      <p>
+        Se aplica la ley colombiana. Las condiciones que valen para tu pedido son las que aceptaste al pagar (su versión queda registrada). Los cambios posteriores solo aplican a pedidos nuevos.
+        Nada de este texto limita los derechos que la ley te reconoce como consumidor.
+      </p>
+
+      <p class="legal__links">Ver también: <a href={href('/privacidad')}>Privacidad</a> · <a href={href('/terminos')}>Términos de uso</a> · <a href={href('/preventa')}>Volver a la preventa</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+</script>

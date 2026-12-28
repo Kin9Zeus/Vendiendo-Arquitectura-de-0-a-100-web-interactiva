@@ -3,12 +3,15 @@
 import { Image } from 'astro:assets';
 import front from '../assets/book/front.jpg';
 import back from '../assets/book/back.jpg';
+
+interface Props { eager?: boolean }
+const { eager = false } = Astro.props;
 ---
 
 <div class="book3d" data-book>
   <div class="book3d__body" data-book-body>
     <div class="book3d__front">
-      <Image src={front} alt="Portada de «Vendiendo arquitectura de 0 a 100»: título blanco sobre fondo violeta, el autor con casco verde limón y la etiqueta «de 0 a 100»" widths={[360, 560, 760]} sizes="(min-width: 900px) 30vw, 70vw" format="webp" quality={84} loading="lazy" />
+      <Image src={front} alt="Portada de «Vendiendo arquitectura de 0 a 100»: título blanco sobre fondo violeta, el autor con casco verde limón y la etiqueta «de 0 a 100»" widths={[360, 560, 760]} sizes="(min-width: 900px) 30vw, 70vw" format="webp" quality={84} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding={eager ? 'sync' : 'async'} />
     </div>
     <div class="book3d__back">
       <Image src={back} alt="Contraportada: «Nadie nos enseñó a vender arquitectura»" widths={[360, 560, 760]} sizes="(min-width: 900px) 30vw, 70vw" format="webp" quality={84} loading="lazy" />

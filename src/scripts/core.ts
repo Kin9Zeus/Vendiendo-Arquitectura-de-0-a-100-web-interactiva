@@ -19,6 +19,11 @@ export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matc
 export const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 export const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
 export const pad3 = (n: number) => String(Math.round(n)).padStart(3, '0');
+/** Muestra los accesos a la preventa o, si ya no se vende, los de WhatsApp. */
+export function enlacesPreventa(enVenta: boolean) {
+  $$('[data-preventa-link]').forEach((el) => { el.hidden = !enVenta; });
+  $$('[data-preventa-off]').forEach((el) => { el.hidden = enVenta; });
+}
 export const fmt = new Intl.NumberFormat('es-CO');
 
 export const state: { lenis: Lenis | null } = { lenis: null };

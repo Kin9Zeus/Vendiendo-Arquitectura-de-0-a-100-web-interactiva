@@ -18,8 +18,8 @@ import { href } from '../config/site';
       <div class="legal__summary">
         <p><strong>En pocas palabras</strong></p>
         <ul>
-          <li>No usamos cookies, píxeles de seguimiento ni analítica de terceros.</li>
-          <li>No hay registro de usuarios ni formularios que guarden tus datos.</li>
+          <li>No usamos cookies de seguimiento, píxeles ni analítica de terceros. Solo si compras en la preventa se guarda la cookie de tu pedido.</li>
+          <li>No hay cuentas de usuario. Solo guardamos tus datos, cifrados, si compras en la preventa o presentas una solicitud.</li>
           <li>El asistente con IA no guarda tus conversaciones: viven solo en tu pestaña y se borran al cerrarla o recargarla.</li>
           <li>Para responder, tus preguntas se envían a Google (Gemini API), que actúa como encargado y no las usa para entrenar sus modelos.</li>
           <li>Puedes ejercer tus derechos escribiendo a <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</li>
@@ -63,6 +63,9 @@ import { href } from '../config/site';
             <tr><td>Visitar el sitio</td><td>Datos técnicos de la conexión (dirección IP, navegador, página solicitada), procesados por el servidor de forma transitoria.</td><td>Entregar las páginas y proteger el sitio frente a abusos. Nuestros registros operativos no guardan IP ni contenido.</td></tr>
             <tr><td>Usar el asistente con IA</td><td>El texto de tus preguntas y el historial de la conversación abierta.</td><td>Generar respuestas sobre el contenido del libro.</td></tr>
             <tr><td>Límites de uso del asistente</td><td>Un seudónimo diario calculado a partir de tu IP y tu navegador mediante una función criptográfica con una clave que cambia cada día.</td><td>Aplicar el límite diario de preguntas y prevenir abusos. No permite recuperar tu IP.</td></tr>
+            <tr><td>Comprar en la preventa</td><td>Correo; y, con el pago aprobado, nombre, tipo y número de documento, teléfono, dirección, ciudad, departamento y el nombre y la nota para la dedicatoria.</td><td>Cobrar, entregar el libro, escribir la dedicatoria, expedir la factura electrónica y avisarte del estado del pedido (incluido un recordatorio si queda sin terminar).</td></tr>
+            <tr><td>Pagar</td><td>Los datos de tu tarjeta o banco los recibe Mercado Pago en su propia página. A nosotros solo nos llega el estado, el valor, el medio y el número del pago.</td><td>Confirmar el pago y hacer reembolsos.</td></tr>
+            <tr><td>Presentar una petición, queja o reclamo</td><td>Nombre, correo, número de pedido y tu mensaje.</td><td>Responderte y dejar constancia del trámite.</td></tr>
             <tr><td>Escribirnos por WhatsApp o correo</td><td>Los datos que decidas enviarnos (nombre, teléfono, correo, ciudad).</td><td>Atender tu solicitud sobre el libro (disponibilidad, precio, envío).</td></tr>
           </tbody>
         </table>
@@ -83,6 +86,7 @@ import { href } from '../config/site';
         <li><strong>Consentimiento</strong> (art. 9 de la Ley 1581 de 2012; art. 6.1.a RGPD): uso del asistente y transferencia internacional de las preguntas.</li>
         <li><strong>Interés legítimo y seguridad</strong> (art. 6.1.f RGPD): datos técnicos y seudónimos para proteger el servicio y controlar su costo.</li>
         <li><strong>Atención de tu solicitud</strong> (art. 6.1.b RGPD): cuando nos escribes para conseguir el libro.</li>
+        <li><strong>Autorización y contrato de compraventa</strong> (art. 9 de la Ley 1581 de 2012; art. 6.1.b RGPD): los datos de la preventa, y las obligaciones legales de facturación, contabilidad y protección al consumidor (art. 6.1.c RGPD).</li>
       </ul>
 
       <h2 id="encargados">6. Encargados y transferencias internacionales</h2>
@@ -91,7 +95,11 @@ import { href } from '../config/site';
           <thead><tr><th>Proveedor</th><th>Servicio</th><th>Ubicación</th></tr></thead>
           <tbody>
             <tr><td>Google LLC</td><td>Gemini API (plan de pago) para generar las respuestas del asistente. Según sus términos, no usa estos datos para mejorar sus productos y conserva temporalmente las solicitudes solo para detectar abusos.</td><td>Estados Unidos</td></tr>
-            <tr><td>Railway Corporation</td><td>Alojamiento del sitio y del servidor.</td><td>Estados Unidos</td></tr>
+            <tr><td>Railway Corporation</td><td>Alojamiento del sitio, del servidor y de los pedidos (cifrados).</td><td>Estados Unidos</td></tr>
+            <tr><td>Mercado Pago (MercadoLibre Colombia)</td><td>Procesar los pagos de la preventa. Actúa como responsable de los datos que le entregas en su página, según su propia política.</td><td>Colombia y otros países</td></tr>
+            <tr><td>Resend (Plus Five Five, Inc.)</td><td>Envío de los correos del pedido.</td><td>Estados Unidos</td></tr>
+            <tr><td>Google (Gmail)</td><td>Buzón de UVA donde llegan las ventas, los datos de envío y las solicitudes.</td><td>Estados Unidos</td></tr>
+            <tr><td>Empresa transportadora</td><td>Entregar el libro (nombre, teléfono y dirección).</td><td>Colombia</td></tr>
             <tr><td>GoDaddy</td><td>Registro del dominio y DNS.</td><td>Estados Unidos</td></tr>
             <tr><td>Meta Platforms (WhatsApp)</td><td>Solo si eliges escribirnos por WhatsApp.</td><td>Estados Unidos / UE</td></tr>
           </tbody>
@@ -108,6 +116,8 @@ import { href } from '../config/site';
         <li>Seudónimos de uso: en memoria del servidor hasta la medianoche (hora de Colombia); luego se descartan junto con la clave del día.</li>
         <li>Registros técnicos del servidor (sin IP ni contenido): el tiempo que los retenga el proveedor de alojamiento, como máximo 30 días.</li>
         <li>Mensajes por WhatsApp o correo: mientras gestionamos tu solicitud y el tiempo exigido por obligaciones legales o contables.</li>
+        <li>Pedidos sin pago: se borran del servidor a los 60 días.</li>
+        <li>Pedidos pagados, facturas y solicitudes: el tiempo que exigen las normas contables, tributarias y de protección al consumidor (hasta 10 años para soportes contables).</li>
       </ul>
 
       <h2 id="derechos">8. Tus derechos y cómo ejercerlos</h2>
@@ -120,6 +130,7 @@ import { href } from '../config/site';
         Escríbenos a <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> indicando tu nombre, la solicitud y un medio de respuesta.
         Respondemos las <strong>consultas</strong> en un máximo de 10 días hábiles (prorrogables 5) y los <strong>reclamos</strong> en 15 días hábiles (prorrogables 8),
         según los artículos 14 y 15 de la Ley 1581 de 2012. Como no guardamos las conversaciones ni datos que te identifiquen en el asistente, normalmente no tendremos información tuya de ese servicio.
+        También puedes usar el <a href={href('/preventa/peticiones')}>canal de peticiones, quejas y reclamos</a>, que te da un número de radicado.
       </p>
 
       <h2 id="menores">9. Menores de edad y datos sensibles</h2>
@@ -130,8 +141,8 @@ import { href } from '../config/site';
 
       <h2 id="seguridad">10. Seguridad</h2>
       <p>
-        Conexión cifrada (HTTPS con HSTS), política de seguridad de contenidos estricta, servidor sin estado, claves de servicio solo en el servidor, límites de uso,
-        minimización automática de datos personales y ausencia de almacenamiento de conversaciones. Ningún sistema es infalible; si detectas una vulnerabilidad, escríbenos (ver <a href={href('/.well-known/security.txt')}>security.txt</a>).
+        Conexión cifrada (HTTPS con HSTS), política de seguridad de contenidos estricta, datos de los pedidos cifrados en el servidor, claves de servicio solo en el servidor,
+        acceso restringido al panel de ventas, límites de uso, minimización automática de datos personales y ausencia de almacenamiento de conversaciones. Ningún sistema es infalible; si detectas una vulnerabilidad, escríbenos (ver <a href={href('/.well-known/security.txt')}>security.txt</a>).
       </p>
 
       <h2 id="cambios">11. Cambios a esta política</h2>

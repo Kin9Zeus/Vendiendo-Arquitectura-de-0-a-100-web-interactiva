@@ -15,6 +15,7 @@ export const BOOK = {
   pages: 272,
   format: 'Tapa dura con sobrecubierta',
   size: '21,7 × 15,6 cm',
+  weight: null as string | null, // por confirmar con UVA (obligatorio informarlo en venta a distancia)
   isbn: '978-628-02-8201-5' as string | null, // ISBN-13 asignado (dígito de control verificado)
   firstEdition: 'septiembre de 2023',
   secondEdition: 'diciembre de 2026',
@@ -231,6 +232,6 @@ export const FAQ = [
   },
   {
     q: '¿Cómo compro el libro?',
-    a: 'Escríbenos por WhatsApp desde el botón «Quiero el libro» y te indicamos disponibilidad, precio y envío a tu ciudad.',
+    a: 'Hasta el 31 de diciembre de 2026, o hasta agotar 50 ejemplares, se puede pagar en línea en la preventa (uvalibros.com/preventa): firmado, dedicado y con envío incluido en Colombia. También puedes escribirnos por WhatsApp para saber disponibilidad, precio y envío a tu ciudad.',
   },
 ] as const;

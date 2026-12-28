@@ -3,7 +3,7 @@
  * resaltador, revelados, páginas de capítulo, índice y asistente.
  * Lo específico de la portada y las secciones del inicio vive en ./home (carga diferida).
  */
-import { gsap, ScrollTrigger, SplitText, root, motion, finePointer, $, $$, pad3, fmt, state, initLenis } from './core';
+import { gsap, ScrollTrigger, SplitText, root, motion, finePointer, $, $$, pad3, fmt, state, initLenis, enlacesPreventa } from './core';
 
 /* ------------------------------------------------------------------ */
 function initPreloader(): Promise<void> {
@@ -39,7 +39,7 @@ function initRuler() {
   const value = $('[data-ruler-value]');
   const marker = $('[data-ruler-marker]');
   const bar = $('.progress-top');
-  const lost = Boolean($('.lost'));
+  const lost = $('.lost')?.dataset.code;
   if (track) {
     for (let i = 0; i <= 40; i++) {
       const t = document.createElement('span');
@@ -48,7 +48,7 @@ function initRuler() {
       track.insertBefore(t, marker);
     }
   }
-  if (lost && value) value.textContent = '404';
+  if (lost && value) value.textContent = lost;
   ScrollTrigger.create({
     start: 0,
     end: 'max',
@@ -56,7 +56,7 @@ function initRuler() {
       const p = self.progress;
       bar?.style.setProperty('--progress', String(p));
       if (marker) marker.style.top = `${p * 100}%`;
-      if (value) value.textContent = lost ? '404' : pad3(p * 100);
+      if (value) value.textContent = lost ?? pad3(p * 100);
     },
   });
   void ruler;
@@ -311,7 +311,23 @@ function initChat(): (() => void) | null {
 }
 
 /* ------------------------------------------------------------------ */
+/** Accesos a la preventa: se retiran solos cuando pasa la fecha de cierre. */
+function initPresaleLinks() {
+  const cierra = Number($('[data-preventa-link]')?.dataset.cierra);
+  if (!cierra) return;
+  if (Date.now() > cierra) return enlacesPreventa(false);
+  // La landing consulta el estado por su cuenta; la vista previa estática no tiene servidor
+  if ($('[data-preventa]') || import.meta.env.PUBLIC_PREVIEW === 'true') return;
+  // Agotada antes de la fecha: no se sigue anunciando el precio de preventa
+  fetch('/api/tienda/estado', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((e) => { if (e?.motivo === 'agotada' || e?.motivo === 'cerrada') enlacesPreventa(false); })
+    .catch(() => {});
+}
+
+/* ------------------------------------------------------------------ */
 async function boot() {
+  initPresaleLinks();
   initLenis();
   initRuler();
   initNav();

@@ -16,6 +16,11 @@ import Arrow from '../components/Arrow.astro';
 import { SITE, CONTACT, whatsappLink, href } from '../config/site';
 import { BOOK, CHAPTERS, FINDINGS, LADDER, STATS, PEOPLE, AUTHOR_BIO, FAQ, chapterLabel } from '../data/book';
 import { POSTERS, posterOf, chapterByKey } from '../data/posters';
+import { PREVENTA, pesos } from '../../server/tienda/catalogo.mjs';
+
+// Mientras dure la preventa, la ficha la ofrece primero (se retira sola al cerrar)
+const cierra = Date.parse(PREVENTA.cierra);
+const abierta = Date.now() <= cierra;
 
 const site = Astro.site!;
 const url = (p: string) => new URL(p, site).href;
@@ -306,8 +311,10 @@ const ASK_EXAMPLES = [
       <div class="buy__copy">
         <p class="eyebrow">Ficha del libro</p>
         <h2 class="mk" id="comprar-title" data-mk>
-          <span class="mk__l k-black in-0"><span>Pídelo por</span></span>
-          <span class="mk__l k-lime in-1"><span>WhatsApp<span class="us">_</span></span></span>
+          {abierta && <span class="mk__l k-black in-0" data-preventa-link data-cierra={cierra}><span>Resérvalo en</span></span>}
+          {abierta && <span class="mk__l k-lime in-1" data-preventa-link data-cierra={cierra}><span>preventa<span class="us">_</span></span></span>}
+          <span class="mk__l k-black in-0" data-preventa-off hidden={abierta}><span>Pídelo por</span></span>
+          <span class="mk__l k-lime in-1" data-preventa-off hidden={abierta}><span>WhatsApp<span class="us">_</span></span></span>
         </h2>
         <dl class="spec">
           <div><dt>Título</dt><dd>{BOOK.title}</dd></div>
@@ -318,7 +325,8 @@ const ASK_EXAMPLES = [
           <div><dt>ISBN</dt><dd>{BOOK.isbn ?? 'Por asignar'}</dd></div>
         </dl>
         <div class="buy__cta">
-          <a class="btn btn--ink" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro <Arrow /></a>
+          {abierta && <a class="btn btn--ink" href={href('/preventa')} data-preventa-link data-cierra={cierra}>Firmado por {pesos(PREVENTA.precio)} <Arrow /></a>}
+          <a class="btn btn--white" href={whatsappLink()} target="_blank" rel="noopener">Pedir por WhatsApp</a>
           <a class="btn btn--white" href={CONTACT.web} target="_blank" rel="noopener">UVA Arquitectura</a>
         </div>
       </div>

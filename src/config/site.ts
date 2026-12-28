@@ -27,16 +27,16 @@ export const CONTACT = {
   country: 'CO',
 } as const;
 
-/** Datos del responsable del tratamiento (documentos legales). Confirmar NIT y dirección. */
+/** Datos del responsable del tratamiento (documentos legales). La tienda usa VENDEDOR (server/tienda/catalogo.mjs). */
 export const LEGAL = {
   company: 'Unidad Vectorial de Arquitectura S.A.S.',
   brand: 'UVA Arquitectura · Editorial UVA',
-  nit: 'NIT por confirmar',
+  nit: 'NIT 901.071.491-5',
   address: 'Calle 19 # 9-50, Edificio Diario del Otún, oficina 1208, Pereira, Risaralda, Colombia',
   email: 'arquitecturauva@gmail.com',
   phone: '+57 300 520 3788',
-  updated: '28 de octubre de 2026',
-  version: '2.0',
+  updated: '27 de diciembre de 2026',
+  version: '3.0',
 } as const;
 
 /** Subcarpeta de publicación (GitHub Pages usa /<repo>/; producción usa /). */
