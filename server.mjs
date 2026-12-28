@@ -169,7 +169,10 @@ function atender(req, res) {
     }
   }
 
-  if (MANTENIMIENTO) return paginaError(req, res, 503, { 'Retry-After': '1800' });
+  // Los archivos estáticos siguen saliendo para que la propia página de mantenimiento se vea bien
+  if (MANTENIMIENTO && !/^\/(_astro|icons)\/|\.(css|js|woff2?|png|jpe?g|webp|avif|svg|ico|webmanifest)$/.test(url.pathname)) {
+    return paginaError(req, res, 503, { 'Retry-After': '1800' });
+  }
 
   // URLs limpias: sin .html, sin index, sin barra final
   let p = url.pathname;

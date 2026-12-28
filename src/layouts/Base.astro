@@ -28,6 +28,7 @@ interface Props {
   ogType?: 'website' | 'book' | 'article';
   schema?: Record<string, unknown>[];
   preloader?: boolean;
+  referrer?: 'strict-origin-when-cross-origin' | 'no-referrer';
 }
 
 const {
@@ -40,6 +41,7 @@ const {
   ogType = 'website',
   schema = [],
   preloader = false,
+  referrer = 'strict-origin-when-cross-origin',
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://www.uvalibros.com');
@@ -91,7 +93,7 @@ const jsonLd = JSON.stringify([...baseSchema, ...schema]).replace(/</g, '\\u003c
     <meta name="theme-color" content={SITE.themeColor} />
     <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="referrer" content={referrer} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />

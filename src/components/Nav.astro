@@ -1,5 +1,12 @@
 ---
 import { whatsappLink, href } from '../config/site';
+import { PREVENTA } from '../../server/tienda/catalogo.mjs';
+
+// Mientras la preventa esté abierta, el botón principal lleva a ella
+const cierra = Date.parse(PREVENTA.cierra);
+const abierta = Date.now() <= cierra;
+const enPreventa = Astro.url.pathname.replace(/\/$/, '').replace(/\.html$/, '').endsWith('/preventa');
+const reservar = enPreventa ? '#reservar' : href('/preventa');
 
 const links = [
   { href: '/#libro', label: 'El libro' },
@@ -20,7 +27,8 @@ const links = [
         {links.map((l) => <li><a href={href(l.href)} data-navlink>{l.label}</a></li>)}
       </ul>
     </nav>
-    <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro</a>
+    {abierta && <a class="btn btn--lime" href={reservar} data-preventa-link data-cierra={cierra}>{enPreventa ? 'Reservar' : 'Preventa firmada'}</a>}
+    <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener" data-preventa-off hidden={abierta}>Quiero el libro</a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span></span><span></span><span class="sr-only">Abrir menú</span>
     </button>
@@ -30,12 +38,14 @@ const links = [
 <div class="menu" id="menu" data-menu>
   <nav aria-label="Menú móvil">
     <ol>
+      {abierta && <li data-preventa-link data-cierra={cierra}><a href={href('/preventa')} data-menu-link>Preventa</a></li>}
       {links.map((l) => <li><a href={href(l.href)} data-menu-link>{l.label}</a></li>)}
       <li><a href={href('/capitulos')} data-menu-link>Capítulos</a></li>
     </ol>
   </nav>
   <div class="menu__foot">
-    <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro</a>
+    {abierta && <a class="btn btn--lime" href={reservar} data-preventa-link data-cierra={cierra} data-menu-link>Reservar en preventa</a>}
+    <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener" data-preventa-off hidden={abierta}>Quiero el libro</a>
     <span>Editorial UVA · Pereira, Colombia</span>
   </div>
 </div>

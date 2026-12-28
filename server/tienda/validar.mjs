@@ -16,7 +16,8 @@ export class ErrorTienda extends Error {
 
 const invalido = (campo, mensaje) => new ErrorTienda(422, 'campo', mensaje, { campo });
 
-const CORREO = /^[^\s@<>()[\]\\,;:"']+(?:\.[^\s@<>()[\]\\,;:"']+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
+// Sin ambigüedad entre repeticiones (cada una empieza en un punto): no hay retroceso exponencial
+const CORREO = /^[^\s@<>()[\]\\,;:"'.]+(?:\.[^\s@<>()[\]\\,;:"'.]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
 
 export function correo(valor, campo = 'correo') {
   const c = typeof valor === 'string' ? valor.trim().toLowerCase() : '';

@@ -28,6 +28,9 @@ export function sumarHabiles(ms, dias) {
   return t;
 }
 
+/** Para registros: sin correos ni datos que identifiquen. */
+export const anonimizar = (t) => String(t ?? '').replace(/[^\s@"'<>]{1,64}@[^\s@"'<>]{1,255}/g, '[correo]').slice(0, 160);
+
 export const ocultarCorreo = (c) => c.replace(/^(.)(.*)(@.*)$/, (_, a, b, d) => `${a}${'•'.repeat(Math.min(6, Math.max(1, b.length)))}${d}`);
 
 export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.now(), registrar = console }) {
@@ -68,7 +71,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
   }
 
   /* ---------------------------------------------------------------- crear */
-  async function crear({ sku, correo }) {
+  async function crear({ sku, correo }, refPrevia = null) {
     const e = estado(sku);
     if (!e.abierta) {
       const mensajes = {
@@ -83,9 +86,13 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
     const ahora = reloj();
     const huella = cofre.huella(correo);
 
-    // Mismo correo con un intento vigente: se reutiliza el enlace, no se duplica el pedido
-    const vigente = db.get("SELECT * FROM pedidos WHERE correo_huella = ? AND sku = ? AND prueba = ? AND estado = 'creado' AND mp_enlace IS NOT NULL AND expira > ? ORDER BY creado DESC LIMIT 1", huella, sku, prueba, ahora + 5 * MIN);
-    if (vigente) return { ref: vigente.ref, url: vigente.mp_enlace, token: cofre.token(vigente.ref) };
+    // Solo se retoma el intento que este mismo navegador ya tenía abierto: conocer
+    // el correo de alguien no da acceso a su pedido
+    const previo = refPrevia ? leer(refPrevia) : null;
+    if (previo && previo.correo_huella === huella && previo.sku === sku && previo.prueba === prueba
+      && previo.estado === 'creado' && previo.mp_enlace && previo.expira > ahora + 5 * MIN) {
+      return { ref: previo.ref, url: previo.mp_enlace, token: cofre.token(previo.ref) };
+    }
 
     const recientes = db.get('SELECT COUNT(*) AS n FROM pedidos WHERE correo_huella = ? AND creado > ?', huella, ahora - DIA).n;
     if (recientes >= 8) throw new ErrorTienda(429, 'intentos', 'Demasiados intentos con este correo. Inténtalo mañana o escríbenos.', { retryAfter: 3600 });
@@ -119,8 +126,8 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
         metadata: { sku, pedido: ref },
       });
     } catch (err) {
-      evento(ref, 'error_mp', `preferencia ${err.status ?? ''} ${err.detalle ?? err.message}`);
-      registrar.error(`tienda: no se pudo crear la preferencia (${err.status}) ${String(err.detalle).slice(0, 200)}`);
+      evento(ref, 'error_mp', `preferencia ${err.status ?? ''} ${anonimizar(err.detalle ?? err.message)}`);
+      registrar.error(`tienda: no se pudo crear la preferencia (${err.status}) ${anonimizar(err.detalle)}`);
       throw new ErrorTienda(502, 'pasarela', 'Mercado Pago no respondió. No se hizo ningún cobro; inténtalo de nuevo en un momento.');
     }
     const enlace = String(preferencia.init_point || '');
@@ -173,7 +180,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
         const correo = correoDe(pagado);
         encolar(`confirmacion:${ref}`, ref, plantillas.confirmacion(pagado, { para: correo, enlace: enlaceDe(ref), condiciones: url('/preventa/condiciones') }));
         encolar(`venta:${ref}`, ref, plantillas.tiendaPago(pagado, { para: cfg.correoTienda, correo }));
-        if (sobrecupo) alertar(pagado, `Venta por encima del cupo de ${PRODUCTOS[p.sku].cupo} ejemplares: decide si respetas el precio o devuelves el dinero`, 'sobrecupo');
+        if (sobrecupo) alertar(pagado, `Venta por encima del cupo de ${PRODUCTOS[p.sku].cupo}: se confirmó al comprador con precio de preventa; cuenta este ejemplar extra`, 'sobrecupo');
         if (pago.live_mode === false && !prueba) alertar(pagado, 'Mercado Pago marca este pago como de prueba (sin dinero real)', `prueba:${id}`);
         return 'pagado';
       }
@@ -196,7 +203,7 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
       if ((st === 'refunded' || st === 'charged_back') && p.mp_pago === id && (p.estado === 'pagado' || p.estado === 'revision')) {
         const nuevo = st === 'refunded' ? 'reembolsado' : 'contracargo';
         guardar(nuevo);
-        alertar(leer(ref), st === 'refunded' ? 'Pago reembolsado: no despachar' : 'Contracargo: no despachar y responder en Mercado Pago', `${nuevo}:${id}`);
+        alertar(leer(ref), st === 'refunded' ? 'Pago reembolsado: no despachar sin revisar' : 'Contracargo: no despachar y responder en Mercado Pago', `${nuevo}:${id}`);
         return nuevo;
       }
 
@@ -210,9 +217,12 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
     const p = leer(ref);
     if (!p) return null;
     db.run('UPDATE pedidos SET consultado = ? WHERE ref = ?', reloj(), ref);
-    const pagos = await mp.pagosDe(ref);
-    const elegido = pagos.find((x) => x.status === 'approved') ?? pagos[0];
-    if (elegido && String(elegido.external_reference) === ref) aplicarPago(elegido);
+    const pagos = (await mp.pagosDe(ref)).filter((x) => String(x.external_reference) === ref);
+    if (p.estado === 'pagado') pagos.forEach(aplicarPago); // reembolsos, contracargos y dobles cobros
+    else {
+      const elegido = pagos.find((x) => x.status === 'approved') ?? pagos[0];
+      if (elegido) aplicarPago(elegido);
+    }
     return leer(ref);
   }
 
@@ -282,6 +292,13 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
     return { radicado: pqr.radicado, creado: pqr.creado, vence: pqr.vence };
   }
 
+  /** Cambia el estado que ve quien presentó la solicitud (seguimiento, art. 50 g). */
+  function marcarPQR(radicado, estado) {
+    if (!['recibida', 'en trámite', 'respondida'].includes(estado)) throw new ErrorTienda(422, 'campo', 'Estado no válido.');
+    const r = db.run('UPDATE pqr SET estado = ? WHERE radicado = ?', estado, String(radicado));
+    if (!r.changes) throw new ErrorTienda(404, 'sin_pqr', 'No encontramos ese radicado.');
+  }
+
   function consultarPQR(radicado, correo) {
     const f = db.get('SELECT radicado, creado, vence, tipo, estado FROM pqr WHERE radicado = ? AND correo_huella = ?', String(radicado).trim().toUpperCase(), cofre.huella(correo));
     if (!f) throw new ErrorTienda(404, 'sin_pqr', 'No encontramos un radicado con esos datos.');
@@ -303,8 +320,8 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
           n += 1;
         } catch (err) {
           const espera = Math.min(6 * HORA, MIN * 2 ** f.intentos);
-          db.run('UPDATE correos SET intentos = intentos + 1, proximo = ?, error = ? WHERE id = ?', reloj() + espera, String(err.message).slice(0, 200), f.id);
-          registrar.error(`tienda: no se pudo enviar el correo ${f.id} (${String(err.message).slice(0, 120)})`);
+          db.run('UPDATE correos SET intentos = intentos + 1, proximo = ?, error = ? WHERE id = ?', reloj() + espera, anonimizar(err.message), f.id);
+          registrar.error(`tienda: no se pudo enviar el correo ${f.id} (${anonimizar(err.message)})`);
         }
       }
     } finally {
@@ -316,9 +333,10 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
   async function mantenimiento() {
     const t = reloj();
     // Pagos sin aviso recibido
-    const abiertos = db.all(`SELECT ref FROM pedidos WHERE consultado < ? AND (
-        (estado = 'pendiente' AND creado > ?) OR (estado IN ('creado','rechazado') AND creado > ?)
-      ) ORDER BY consultado LIMIT 15`, t - 3 * MIN, t - 7 * DIA, t - 3 * HORA);
+    const abiertos = db.all(`SELECT ref FROM pedidos WHERE
+        (consultado < ? AND ((estado = 'pendiente' AND creado > ?) OR (estado IN ('creado','rechazado') AND creado > ?)))
+        OR (estado = 'pagado' AND consultado < ?)
+      ORDER BY consultado LIMIT 15`, t - 3 * MIN, t - 7 * DIA, t - 3 * HORA, t - DIA);
     for (const { ref } of abiertos) {
       try { await conciliar(ref); } catch (err) { registrar.warn(`tienda: conciliación ${ref} falló (${err.status})`); }
     }
@@ -353,5 +371,5 @@ export function crearPedidos({ cfg, db, cofre, mp, enviar, reloj = () => Date.no
     });
   }
 
-  return { estado, crear, aplicarPago, conciliar, avisoPago, vista, guardarEnvio, reenviarEnlace, crearPQR, consultarPQR, procesarCorreos, mantenimiento, filasPedidos, filasPQR };
+  return { estado, crear, aplicarPago, conciliar, avisoPago, vista, guardarEnvio, reenviarEnlace, crearPQR, marcarPQR, consultarPQR, procesarCorreos, mantenimiento, filasPedidos, filasPQR };
 }

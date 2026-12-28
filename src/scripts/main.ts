@@ -39,7 +39,7 @@ function initRuler() {
   const value = $('[data-ruler-value]');
   const marker = $('[data-ruler-marker]');
   const bar = $('.progress-top');
-  const lost = Boolean($('.lost'));
+  const lost = $('.lost')?.dataset.code;
   if (track) {
     for (let i = 0; i <= 40; i++) {
       const t = document.createElement('span');
@@ -48,7 +48,7 @@ function initRuler() {
       track.insertBefore(t, marker);
     }
   }
-  if (lost && value) value.textContent = '404';
+  if (lost && value) value.textContent = lost;
   ScrollTrigger.create({
     start: 0,
     end: 'max',
@@ -56,7 +56,7 @@ function initRuler() {
       const p = self.progress;
       bar?.style.setProperty('--progress', String(p));
       if (marker) marker.style.top = `${p * 100}%`;
-      if (value) value.textContent = lost ? '404' : pad3(p * 100);
+      if (value) value.textContent = lost ?? pad3(p * 100);
     },
   });
   void ruler;
@@ -311,7 +311,18 @@ function initChat(): (() => void) | null {
 }
 
 /* ------------------------------------------------------------------ */
+/** Accesos a la preventa: se retiran solos cuando pasa la fecha de cierre. */
+function initPresaleLinks() {
+  const links = $$('[data-preventa-link]');
+  const cierra = Number(links[0]?.dataset.cierra);
+  if (!cierra || Date.now() <= cierra) return;
+  links.forEach((el) => { el.hidden = true; });
+  $$('[data-preventa-off]').forEach((el) => { el.hidden = false; });
+}
+
+/* ------------------------------------------------------------------ */
 async function boot() {
+  initPresaleLinks();
   initLenis();
   initRuler();
   initNav();

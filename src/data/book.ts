@@ -15,6 +15,7 @@ export const BOOK = {
   pages: 272,
   format: 'Tapa dura con sobrecubierta',
   size: '21,7 × 15,6 cm',
+  weight: null as string | null, // por confirmar con UVA (obligatorio informarlo en venta a distancia)
   isbn: '978-628-02-8201-5' as string | null, // ISBN-13 asignado (dígito de control verificado)
   firstEdition: 'septiembre de 2023',
   secondEdition: 'diciembre de 2026',

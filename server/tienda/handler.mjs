@@ -9,7 +9,7 @@
  *   POST enlace                 reenvía el enlace por correo
  *   POST pqr · pqr/consulta     peticiones, quejas y reclamos con radicado
  *   POST webhook                avisos de Mercado Pago (firma verificada)
- *   GET  admin/pedidos.csv · admin/pqr.csv   (usuario «uva» + ADMIN_CLAVE)
+ *   GET  admin · admin/pedidos.csv · admin/pqr.csv · POST admin/pqr   (usuario «uva» + ADMIN_CLAVE)
  *
  * No se registran datos personales ni tokens.
  */
@@ -23,6 +23,7 @@ import { crearPedidos } from './pedidos.mjs';
 import { crearLimites } from './limites.mjs';
 import { ErrorTienda, datosPedido, datosEnvio, datosPQR, correo as validarCorreo, objeto } from './validar.mjs';
 import { PRODUCTOS } from './catalogo.mjs';
+import { paginaAdmin, CSP_ADMIN } from './admin.mjs';
 
 const MAX_CUERPO = 12_000;
 const MIN = 60_000;
@@ -197,10 +198,12 @@ export function crearTienda(env = process.env, deps = {}) {
 
     'POST pedido': async (req, res) => {
       exigirMismoOrigen(req);
-      frenar('pedido', req, [[5, 10 * MIN], [20, 24 * HORA]]);
+      frenar('pedido-intento', req, [[60, 10 * MIN]]);
       const datos = datosPedido(await cuerpoDe(req));
       exigirTienda();
-      const r = await pedidos.crear(datos);
+      // Holgado: muchas personas comparten IP en redes móviles, y crear un pedido no aparta cupo
+      frenar('pedido', req, [[10, 10 * MIN], [60, 24 * HORA]]);
+      const r = await pedidos.crear(datos, refDeCookie(req));
       json(res, 201, { ref: r.ref, url: r.url }, { 'Set-Cookie': ponerCookie(r.token) });
     },
 
@@ -261,6 +264,25 @@ export function crearTienda(env = process.env, deps = {}) {
 
     'POST webhook': (req, res, url) => { exigirTienda(); return webhook(req, res, url); },
 
+    'GET admin': (req, res) => {
+      exigirAdmin(req);
+      exigirTienda();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP_ADMIN, 'Referrer-Policy': 'no-referrer' });
+      res.end(paginaAdmin({ estado: pedidos.estado(), pedidos: pedidos.filasPedidos(), pqr: pedidos.filasPQR() }));
+    },
+
+    'POST admin/pqr': async (req, res) => {
+      exigirAdmin(req);
+      // El navegador reenvía la clave solo: sin comprobar el origen, otro sitio podría usarla
+      const origen = req.headers.origin;
+      if (typeof origen !== 'string' || !cfg.origenes.has(origen)) throw new ErrorTienda(403, 'origen', 'Solicitud no permitida.');
+      const form = new URLSearchParams(await leerCuerpo(req, 2_000));
+      exigirTienda();
+      pedidos.marcarPQR(form.get('radicado'), form.get('estado'));
+      res.writeHead(303, { Location: '/api/tienda/admin', 'Cache-Control': 'no-store' });
+      res.end();
+    },
+
     'GET admin/pedidos.csv': (req, res) => {
       exigirAdmin(req);
       exigirTienda();
@@ -291,7 +313,7 @@ export function crearTienda(env = process.env, deps = {}) {
         if (retryAfter) cabeceras['Retry-After'] = String(retryAfter);
         if (err.status === 413) { cabeceras.Connection = 'close'; res.on('finish', () => req.destroy()); }
         // Las rutas que se abren desde el navegador muestran la página de error del sitio
-        if (ruta.startsWith('admin/') && deps.paginaError) return deps.paginaError(req, res, err.status, cabeceras);
+        if (/^admin(\/|$)/.test(ruta) && deps.paginaError) return deps.paginaError(req, res, err.status, cabeceras);
         json(res, err.status, { codigo: err.codigo, mensaje: err.message, ...extra }, cabeceras);
       } else {
         registrar.error(`tienda: error interno en ${ruta} (${err.message})`);

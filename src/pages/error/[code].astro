@@ -1,0 +1,53 @@
+---
+// Páginas de error con la identidad del libro. El servidor las sirve con su código real
+// (server.mjs → paginaError). La 404 vive en /404.astro.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { href, whatsappLink } from '../../config/site';
+
+export const getStaticPaths = (() => [
+  { code: '400', bg: 'bg-sky', tag: 'Solicitud no válida', title: 'Ese plano no se entiende', text: 'La solicitud llegó incompleta o mal formada. Vuelve atrás y prueba de nuevo.' },
+  { code: '401', bg: 'bg-ink', tag: 'Falta identificarte', title: 'Falta la llave de la oficina', text: 'Para entrar aquí hay que identificarse. Si buscas tu pedido, usa el enlace que te llegó al correo.' },
+  { code: '403', bg: 'bg-red', tag: 'Sin permiso', title: 'Esta obra está cercada', text: 'No tienes permiso para ver esta parte del sitio.' },
+  { code: '405', bg: 'bg-yellow', tag: 'Método no permitido', title: 'Por esta puerta no se entra así', text: 'La página no admite ese tipo de solicitud. Ábrela desde un enlace normal.' },
+  { code: '408', bg: 'bg-pink', tag: 'Tiempo agotado', title: 'Se nos venció el plazo', text: 'La solicitud tardó demasiado. Revisa tu conexión y vuelve a intentarlo.' },
+  { code: '429', bg: 'bg-lime', tag: 'Demasiadas solicitudes', title: 'Más despacio, que esto no es un afán de obra', text: 'Hiciste muchas solicitudes seguidas. Espera unos minutos e inténtalo otra vez.' },
+  { code: '500', bg: 'bg-violet', tag: 'Error interno', title: 'Se nos cayó un andamio', text: 'Algo falló de nuestro lado. Ya quedó registrado; inténtalo de nuevo en un momento.' },
+  { code: '502', bg: 'bg-blue', tag: 'Respuesta no válida', title: 'El proveedor no respondió', text: 'Un servicio del que dependemos no contestó bien. Suele resolverse solo en pocos minutos.' },
+  { code: '503', bg: 'bg-green', tag: 'En mantenimiento', title: 'Cerrado por obra', text: 'Estamos haciendo arreglos. Volvemos muy pronto.' },
+].map((e) => ({ params: { code: e.code }, props: e }))) satisfies GetStaticPaths;
+
+interface Props { code: string; bg: string; tag: string; title: string; text: string }
+const { code, bg, tag, title, text } = Astro.props;
+const delServidor = Number(code) >= 500 || code === '429';
+---
+
+<Base title={`Error ${code}`} description={title} noindex path={`/error/${code}`}>
+  <section class:list={['lost', 'grid-bg', bg]} data-code={code}>
+    <div class="wrap lost__grid">
+      <div>
+        <p class="eyebrow">Error {code} · {tag}</p>
+        <h1 class="display">{title}<span class="us" aria-hidden="true">_</span></h1>
+        <p>{text}</p>
+        {delServidor && <p class="lost__pago"><strong>¿Estabas pagando?</strong> No pagues otra vez: revisa tu correo. Si el cobro salió, ahí te llega el enlace de tu pedido.</p>}
+        <div class="lost__links">
+          <a class="btn btn--white" href={href('/')}>Volver al inicio <Arrow /></a>
+          <a class="btn btn--ink" href={href('/preventa')}>Ir a la preventa</a>
+          <a class="btn btn--ghost" href={whatsappLink(`Hola, me salió el error ${code} en la web del libro.`)} target="_blank" rel="noopener">Escribirnos</a>
+        </div>
+      </div>
+      <div class="lost__art" aria-hidden="true">
+        <p class="lost__num">{code}</p>
+        <p class="lost__scale">{code} / 100 · fuera de escala</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .lost.bg-yellow .lost__num, .lost.bg-lime .lost__num, .lost.bg-pink .lost__num, .lost.bg-sky .lost__num { color: var(--white); }
+  .lost.bg-yellow .us, .lost.bg-lime .us, .lost.bg-pink .us, .lost.bg-sky .us, .lost.bg-red .us { color: var(--ink); }
+  .lost.bg-red .us { color: var(--yellow); }
+  .lost__pago { border-left: 4px solid currentColor; padding-left: 0.9rem; font-size: 1rem !important; }
+</style>

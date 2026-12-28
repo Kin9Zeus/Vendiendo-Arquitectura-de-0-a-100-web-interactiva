@@ -1,0 +1,78 @@
+---
+// Canal de peticiones, quejas y reclamos con radicado y seguimiento (Ley 1480, art. 50 g).
+import '../../styles/preventa.css';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { TIPOS_PQR, VENDEDOR } from '../../../server/tienda/catalogo.mjs';
+import { href, whatsappLink } from '../../config/site';
+
+const wa = whatsappLink('Hola, tengo una petición sobre mi compra.');
+---
+
+<Base title="Peticiones, quejas y reclamos" description="Radica una petición, queja o reclamo sobre tu compra y consulta su estado." path="/preventa/peticiones">
+  <section class="pq pv bg-white grid-bg" data-pqr>
+    <div class="wrap">
+      <Crumbs items={[{ label: 'Inicio', path: '/' }, { label: 'Preventa', path: '/preventa' }, { label: 'Peticiones, quejas y reclamos', path: '/preventa/peticiones' }]} />
+      <h1 class="display">Peticiones, quejas y reclamos<span class="us" aria-hidden="true">_</span></h1>
+      <div class="pq__cols">
+        <div class="pq__info">
+          <p class="lede">Cada solicitud queda con un número de radicado, fecha y hora. Respondemos en máximo 15 días hábiles.</p>
+          <h2>Si quieres devolver el libro (retracto)</h2>
+          <p>Tienes 5 días hábiles desde que lo recibes. Devuélvelo en las mismas condiciones; el envío de regreso corre por tu cuenta y te reintegramos el dinero en máximo 15 días calendario.</p>
+          <h2>Si el cobro no corresponde (reversión del pago)</h2>
+          <p>Cabe por fraude, operación no solicitada, libro no recibido, distinto de lo pedido o defectuoso. Tienes 5 días hábiles desde que lo notas: avísanos aquí y también a tu banco o a quien emite tu tarjeta.</p>
+          <h2>Otros canales</h2>
+          <p><a href={`mailto:${VENDEDOR.correo}`}>{VENDEDOR.correo}</a> · {VENDEDOR.telefono} · <a href={wa} target="_blank" rel="noopener">WhatsApp</a></p>
+          <p>Si no quedas conforme, puedes acudir a la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a>.</p>
+          <p><a href={href('/preventa/condiciones')}>Ver las condiciones completas de la preventa</a></p>
+        </div>
+
+        <div>
+          <noscript><div class="pd-card"><p>Para radicar en línea activa JavaScript, o escríbenos a <a href={`mailto:${VENDEDOR.correo}`}>{VENDEDOR.correo}</a>.</p></div></noscript>
+          <div class="pd-card" data-radicar>
+            <h2>Radicar una solicitud</h2>
+            <form data-form-pqr novalidate>
+              <div class="campo"><label for="q-tipo">Tipo de solicitud</label>
+                <select id="q-tipo" name="tipo" required><option value="">Elige…</option>{TIPOS_PQR.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+                <p class="campo__error" data-error="tipo"></p></div>
+              <div class="campo"><label for="q-nombre">Tu nombre</label><input id="q-nombre" name="nombre" autocomplete="name" maxlength="90" required /><p class="campo__error" data-error="nombre"></p></div>
+              <div class="campo"><label for="q-correo">Tu correo</label><input id="q-correo" name="correo" type="email" autocomplete="email" maxlength="254" required /><p class="campo__error" data-error="correo"></p></div>
+              <div class="campo"><label for="q-pedido">Número de pedido (si tienes)</label><input id="q-pedido" name="pedido" maxlength="20" placeholder="VA-XXXXXXXX" autocapitalize="characters" /><p class="campo__error" data-error="pedido"></p></div>
+              <div class="campo"><label for="q-mensaje">Cuéntanos qué pasó</label><textarea id="q-mensaje" name="mensaje" maxlength="2000" rows="6" required></textarea><p class="campo__error" data-error="mensaje"></p></div>
+              <p class="pv-trampa" aria-hidden="true"><label>No llenes este campo<input type="text" name="web" tabindex="-1" autocomplete="off" /></label></p>
+              <div class="pv-check">
+                <input id="q-datos" name="datos" type="checkbox" required />
+                <label for="q-datos">Autorizo el tratamiento de mis datos para responder esta solicitud (<a href={href('/privacidad')} target="_blank">política de privacidad</a>).</label>
+                <p class="campo__error" data-error="datos"></p>
+              </div>
+              <button class="btn btn--ink pv-form__go" type="submit">Radicar <Arrow /></button>
+              <p class="pv-form__msg" role="alert" data-msg></p>
+            </form>
+          </div>
+
+          <div class="pd-card" data-radicado hidden>
+            <h2 tabindex="-1">Quedó radicada<span class="us" aria-hidden="true">_</span></h2>
+            <p>Guarda este número. También te lo enviamos al correo.</p>
+            <p class="pq__radicado" data-f="radicado"></p>
+            <p>Fecha: <strong data-f="fecha"></strong>. Respondemos a más tardar el <strong data-f="vence"></strong>.</p>
+          </div>
+
+          <div class="pd-card" id="seguimiento">
+            <h2>Consultar un radicado</h2>
+            <form data-form-consulta novalidate>
+              <div class="campo"><label for="c-rad">Radicado</label><input id="c-rad" name="radicado" maxlength="24" placeholder="PQR-AAAAMMDD-XXXXXX" autocapitalize="characters" required /></div>
+              <div class="campo"><label for="c-correo">El correo con el que radicaste</label><input id="c-correo" name="correo" type="email" autocomplete="email" maxlength="254" required /></div>
+              <button class="btn btn--white" type="submit">Consultar</button>
+              <p class="pv-form__msg" role="status" data-consulta-msg></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/pqr';
+</script>

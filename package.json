@@ -5,7 +5,7 @@
   "description": "Sitio oficial del libro «Vendiendo arquitectura de 0 a 100» de Sebastián Arias Duque · Editorial UVA.",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "astro dev",

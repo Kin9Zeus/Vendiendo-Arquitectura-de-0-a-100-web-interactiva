@@ -107,7 +107,7 @@ async function montar(extraEnv = {}) {
   };
 
   const despachar = async () => { await tienda.pedidos.procesarCorreos(); await tienda.pedidos.procesarCorreos(); };
-  return { tienda, mp, correos, pedir, comprar, pagar, avisar, despachar, reloj: { poner: (v) => { ahora = v; }, avanzar: (v) => { ahora += v; }, ahora: () => ahora } };
+  return { base, tienda, mp, correos, pedir, comprar, pagar, avisar, despachar, reloj: { poner: (v) => { ahora = v; }, avanzar: (v) => { ahora += v; }, ahora: () => ahora } };
 }
 
 test('el precio, el cupo y los medios de pago los fija el servidor', async () => {
@@ -133,10 +133,23 @@ test('el precio, el cupo y los medios de pago los fija el servidor', async () =>
   assert.match(pref.notification_url, /\/api\/tienda\/webhook/);
   assert.match(r.cookie, /^va_pedido=VA-/);
 
-  // El mismo correo reutiliza el enlace vigente
-  const otra = await t.comprar('camila@ejemplo.co');
-  assert.equal(otra.datos.ref, r.datos.ref);
+  // El mismo navegador retoma su intento; conocer el correo no da acceso al pedido ajeno
+  const mismo = await t.pedir('pedido', { metodo: 'POST', cookie: r.cookie, cuerpo: { sku: 'va-preventa', correo: 'camila@ejemplo.co', condiciones: true, datos: true, mayor: true } });
+  assert.equal(mismo.datos.ref, r.datos.ref);
   assert.equal(t.mp.preferencias.length, 1);
+  const extrano = await t.comprar('camila@ejemplo.co');
+  assert.notEqual(extrano.datos.ref, r.datos.ref);
+  assert.notEqual(extrano.cookie, r.cookie);
+});
+
+test('un correo malicioso no puede colgar el servidor', async () => {
+  const t = await montar();
+  const inicio = performance.now();
+  for (const malo of ['a.'.repeat(126), `${'a.'.repeat(120)}@`, `a@${'a-'.repeat(120)}`, `a@${'a.'.repeat(120)}1`]) {
+    assert.equal((await t.comprar(malo)).status, 422);
+  }
+  assert.ok(performance.now() - inicio < 1000, 'la validación tardó demasiado');
+  for (const bueno of ['juan.perez+libro@correo.com.co', 'a_b-c@sub.dominio.co']) assert.equal((await t.comprar(bueno)).status, 201, bueno);
 });
 
 test('rechaza solicitudes de otros sitios, sin aceptar condiciones o con campo trampa', async () => {
@@ -160,9 +173,9 @@ test('rechaza solicitudes de otros sitios, sin aceptar condiciones o con campo t
 test('limita los intentos por IP', async () => {
   const t = await montar();
   const estados = [];
-  for (let i = 0; i < 7; i++) estados.push((await t.pedir('pedido', { metodo: 'POST', desde: '1.1.1.1', cuerpo: { sku: 'va-preventa', correo: `p${i}@b.co`, condiciones: true, datos: true, mayor: true } })).status);
-  assert.deepEqual(estados.slice(0, 5), [201, 201, 201, 201, 201]);
-  assert.equal(estados[6], 429);
+  for (let i = 0; i < 12; i++) estados.push((await t.pedir('pedido', { metodo: 'POST', desde: '1.1.1.1', cuerpo: { sku: 'va-preventa', correo: `p${i}@b.co`, condiciones: true, datos: true, mayor: true } })).status);
+  assert.deepEqual(estados.slice(0, 10), Array(10).fill(201));
+  assert.equal(estados[10], 429);
 });
 
 test('solo un aviso firmado y verificado contra Mercado Pago marca el pago', async () => {
@@ -246,12 +259,20 @@ test('reembolso, contracargo, doble cobro y rechazo', async () => {
   await t.avisar(rechazado); // aviso viejo fuera de orden: no baja el estado
   assert.equal((await t.pedir('pedido', { cookie })).datos.estado, 'pagado');
 
-  await t.avisar(t.pagar(datos.ref)); // segundo cobro
+  const doble = t.pagar(datos.ref); // segundo cobro
+  await t.avisar(doble);
   await t.despachar();
   assert.equal(t.correos.enviados.filter((c) => /duplicado/i.test(c.subject)).length, 1);
 
+  // Devolver solo el cobro repetido deja el pedido pagado
+  t.pagar(datos.ref, { id: doble, status: 'refunded' });
+  await t.avisar(doble);
+  assert.equal((await t.pedir('pedido', { cookie })).datos.estado, 'pagado');
+
+  // Reembolso sin aviso: la revisión diaria de pagados lo detecta
   t.pagar(datos.ref, { id: bueno, status: 'refunded' });
-  await t.avisar(bueno);
+  t.reloj.avanzar(25 * 3600_000);
+  await t.tienda.pedidos.mantenimiento();
   assert.equal((await t.pedir('pedido', { cookie })).datos.estado, 'reembolsado');
 });
 
@@ -352,6 +373,18 @@ test('PQR con radicado, fecha y seguimiento', async () => {
   assert.equal(ver.datos.estado, 'recibida');
   const ajeno = await t.pedir('pqr/consulta', { metodo: 'POST', cuerpo: { radicado: r.datos.radicado, correo: 'otro@b.co' } });
   assert.equal(ajeno.status, 404);
+
+  // UVA marca el avance desde su panel y el comprador lo ve
+  const auth = { Authorization: `Basic ${Buffer.from(`uva:${ADMIN}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' };
+  const panel = await t.pedir('admin', { cabeceras: { Authorization: auth.Authorization } });
+  assert.match(panel.datos, new RegExp(r.datos.radicado));
+  const form = `radicado=${r.datos.radicado}&estado=respondida`;
+  const ajenoPost = await fetch(`${t.base}/api/tienda/admin/pqr`, { method: 'POST', body: form, headers: { ...auth, Origin: 'https://malo.example' }, redirect: 'manual' });
+  assert.equal(ajenoPost.status, 403);
+  const ok = await fetch(`${t.base}/api/tienda/admin/pqr`, { method: 'POST', body: form, headers: { ...auth, Origin: ORIGEN }, redirect: 'manual' });
+  assert.equal(ok.status, 303);
+  const despues = await t.pedir('pqr/consulta', { metodo: 'POST', cuerpo: { radicado: r.datos.radicado, correo: 'juan@b.co' } });
+  assert.equal(despues.datos.estado, 'respondida');
 });
 
 test('exportación protegida y sin fórmulas inyectadas', async () => {

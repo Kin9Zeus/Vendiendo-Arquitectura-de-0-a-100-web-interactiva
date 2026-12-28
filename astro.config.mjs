@@ -22,7 +22,7 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !/\/(404|error\/|preventa\/pedido)/.test(page),
       changefreq: 'monthly',
       lastmod: new Date(),
     }),

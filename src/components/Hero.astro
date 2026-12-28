@@ -5,8 +5,12 @@ import bubble from '../assets/art/cover-bubble.svg?raw';
 import logo from '../assets/art/uva-logo.svg?raw';
 import CoverTag from './CoverTag.astro';
 import Arrow from './Arrow.astro';
-import { whatsappLink } from '../config/site';
+import { whatsappLink, href } from '../config/site';
 import { BOOK } from '../data/book';
+import { PREVENTA, pesos } from '../../server/tienda/catalogo.mjs';
+
+const cierra = Date.parse(PREVENTA.cierra);
+const abierta = Date.now() <= cierra;
 ---
 
 <section class="hero bg-violet" id="inicio" data-hero aria-labelledby="hero-title">
@@ -29,7 +33,8 @@ import { BOOK } from '../data/book';
     <div class="hero__copy">
       <p class="hero__lede">Estrategias reales en un mundo y gremio que se sofoca económicamente por no tener un método.</p>
       <div class="hero__cta">
-        <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener">Quiero el libro <Arrow /></a>
+        {abierta && <a class="btn btn--lime" href={href('/preventa')} data-preventa-link data-cierra={cierra}>Preventa firmada · {pesos(PREVENTA.precio)} <Arrow /></a>}
+        <a class="btn btn--lime" href={whatsappLink()} target="_blank" rel="noopener" data-preventa-off hidden={abierta}>Quiero el libro <Arrow /></a>
         <button class="btn btn--white" type="button" data-chat-ask="¿De qué trata el libro y para quién es?">Pregúntale al libro</button>
       </div>
     </div>
