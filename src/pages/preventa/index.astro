@@ -106,6 +106,7 @@ const schema = [
             </h1>
             <p class="lede">«{BOOK.title}», {BOOK.edition}, con el autógrafo y una dedicatoria de {BOOK.author}. Envío incluido a toda Colombia.</p>
 
+            <div class="pv-buy">
             <div class="pv-price">
               <p class="pv-price__old"><span class="sr-only">Precio normal: </span><s>{normal}</s></p>
               <p class="pv-price__now"><span class="sr-only">Precio de preventa: </span>{precio}</p>
@@ -117,10 +118,11 @@ const schema = [
               <a class="btn btn--ghost" href="#dedicatoria">Probar la dedicatoria</a>
             </div>
             <p class="pv-cta" data-cerrada hidden><a class="btn btn--lime" href={wa} target="_blank" rel="noopener">Escribirnos por WhatsApp <Arrow /></a></p>
+            </div>
           </div>
 
           <div class="pv-hero__book" data-pv-book>
-            <Book3D />
+            <Book3D eager />
             <div class="pv-seal" aria-hidden="true" data-seal>
               <svg viewBox="0 0 200 200">
                 <defs><path id="pv-seal-ring" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0" /></defs>

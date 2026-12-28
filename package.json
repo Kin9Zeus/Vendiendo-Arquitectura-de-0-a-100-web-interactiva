@@ -15,6 +15,7 @@
     "assets": "python -W ignore scripts/book_extract.py && python -W ignore scripts/book_vectors.py && python -W ignore scripts/build_brand.py && python -W ignore scripts/build_icons.py",
     "kb:build": "python -W ignore scripts/kb_extract.py && node --env-file-if-exists=.env scripts/kb-build.mjs",
     "qr": "node scripts/qr.mjs",
+    "sim": "node scripts/simulador-mp.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
