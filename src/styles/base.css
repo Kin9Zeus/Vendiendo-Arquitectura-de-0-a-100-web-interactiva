@@ -273,7 +273,10 @@ html.motion .mk[data-mk] .mk__l > span { display: inline-block; }
 @media (min-width: 1080px) { .menu { display: none; } }
 
 /* ---------- pie ---------- */
-.footer { background: var(--ink); color: var(--white); padding: clamp(3rem, 2rem + 5vw, 6rem) 0 2.2rem; overflow: hidden; }
+/* el hueco inferior deja la última línea por encima del botón flotante del chat */
+.footer { background: var(--ink); color: var(--white); padding: clamp(3rem, 2rem + 5vw, 6rem) 0 calc(5.6rem + env(safe-area-inset-bottom)); overflow: hidden; }
+/* en la preventa, además, por encima de la barra fija de compra (el botón sube con ella) */
+body.has-pvbar .footer { padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
 .footer__big { font-weight: 800; letter-spacing: -0.065em; line-height: 0.85; font-size: clamp(3rem, 1rem + 10.5vw, 11.5rem); margin-bottom: clamp(2rem, 4vw, 4rem); }
 .footer__big .us { color: var(--lime); }
 .footer__grid { display: grid; gap: 2.2rem; grid-template-columns: 1fr; }
@@ -284,6 +287,113 @@ html.motion .mk[data-mk] .mk__l > span { display: inline-block; }
 .footer__motto { font-family: var(--f-serif); font-style: italic; font-size: 1.15rem; max-width: 30ch; color: color-mix(in srgb, var(--white) 80%, transparent); }
 .footer__legal { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 2px solid color-mix(in srgb, var(--white) 20%, transparent); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem 2rem; font-size: 0.84rem; color: color-mix(in srgb, var(--white) 70%, transparent); }
 .footer__legal a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Firma Devleck. En reposo usa el color y la fuente del sitio;
+   al interactuar, amarillo señal sobre negro.
+   La clase repetida sube la especificidad para que los estilos de enlaces
+   del sitio no la pisen. */
+a.devleck-firma.devleck-firma,
+a.devleck-firma.devleck-firma:visited,
+a.devleck-firma.devleck-firma:hover {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0 -0.15em;
+  padding: 0.1em 0.35em;
+  border: 0;
+  border-radius: 0.3em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  box-shadow: none;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transform: none;
+  opacity: 1;
+  transition: color 0.2s ease;
+}
+
+a.devleck-firma.devleck-firma::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  background: #050505;
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.2s ease;
+}
+
+a.devleck-firma.devleck-firma::after {
+  content: none;
+}
+
+/* Solo con puntero real: en táctil el hover se queda pegado tras tocar. */
+@media (hover: hover) {
+  a.devleck-firma.devleck-firma:hover {
+    color: #efff00;
+  }
+  a.devleck-firma.devleck-firma:hover::before {
+    opacity: 1;
+  }
+}
+
+a.devleck-firma.devleck-firma:active {
+  color: #efff00;
+}
+a.devleck-firma.devleck-firma:active::before {
+  opacity: 1;
+}
+
+/* Anillo amarillo con borde negro: se ve sobre fondos claros y oscuros. */
+a.devleck-firma.devleck-firma:focus-visible {
+  color: #efff00;
+  outline: 2px solid #efff00;
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px #050505;
+}
+a.devleck-firma.devleck-firma:focus-visible::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.devleck-firma.devleck-firma,
+  a.devleck-firma.devleck-firma:visited,
+  a.devleck-firma.devleck-firma:hover,
+  a.devleck-firma.devleck-firma::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  a.devleck-firma.devleck-firma {
+    color: LinkText;
+    box-shadow: none;
+  }
+  a.devleck-firma.devleck-firma::before {
+    display: none;
+  }
+}
+
+@media print {
+  a.devleck-firma.devleck-firma {
+    color: inherit;
+  }
+  a.devleck-firma.devleck-firma::before {
+    display: none;
+  }
+}
 
 /* ---------- cursor de plano (solo punteros finos) ---------- */
 .cursor { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; display: none; mix-blend-mode: difference; color: #fff; }
