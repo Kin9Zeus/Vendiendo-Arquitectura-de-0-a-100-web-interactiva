@@ -288,9 +288,21 @@ body.has-pvbar .footer { padding-bottom: calc(10rem + env(safe-area-inset-bottom
 .footer__legal { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 2px solid color-mix(in srgb, var(--white) 20%, transparent); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem 2rem; font-size: 0.84rem; color: color-mix(in srgb, var(--white) 70%, transparent); }
 .footer__legal a { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Firma Devleck. En reposo usa el color y la fuente del sitio;
-   al interactuar, amarillo señal sobre negro.
-   La clase repetida sube la especificidad para que los estilos de enlaces
+/* devleck-huella:inicio base v2
+   Firma Devleck. En reposo toma el color, la letra y las formas del sitio
+   (bloque «sitio», justo debajo); al interactuar, negro sobre amarillo señal.
+   No editar este bloque: se reemplaza entero al actualizar la firma. */
+
+/* :where no suma especificidad: las clases del sitio mandan sobre el envoltorio. */
+:where([data-devleck="huella"]) {
+  display: inline-block;
+  flex-basis: var(--devleck-base, auto);
+  margin: var(--devleck-margen, 0);
+  color: var(--devleck-texto, inherit);
+  text-align: var(--devleck-alinear, inherit);
+}
+
+/* La clase repetida sube la especificidad para que los estilos de enlaces
    del sitio no la pisen. */
 a.devleck-firma.devleck-firma,
 a.devleck-firma.devleck-firma:visited,
@@ -298,38 +310,44 @@ a.devleck-firma.devleck-firma:hover {
   position: relative;
   isolation: isolate;
   display: inline-block;
-  margin: 0 -0.15em;
-  padding: 0.1em 0.35em;
-  border: 0;
-  border-radius: 0.3em;
-  background: none;
-  color: inherit;
+  margin: 0 var(--devleck-junto, -0.15em);
+  padding: var(--devleck-aire, 0.1em 0.35em);
+  border: var(--devleck-borde, 0px) solid var(--devleck-borde-color, currentColor);
+  border-radius: var(--devleck-radio, 0.2em);
+  background: var(--devleck-fondo, none);
+  color: var(--devleck-acento, inherit);
   font: inherit;
-  font-weight: 600;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  box-shadow: none;
+  font-family: var(--devleck-fuente, inherit);
+  font-size: var(--devleck-tamano, 1.15em);
+  font-style: var(--devleck-estilo, inherit);
+  font-weight: var(--devleck-peso, 700);
+  line-height: 1.3;
+  text-transform: var(--devleck-mayusculas, inherit);
+  letter-spacing: var(--devleck-espaciado, inherit);
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-decoration: var(--devleck-subrayado, underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  box-shadow: var(--devleck-sombra, none);
   transform: none;
   opacity: 1;
   transition: color 0.2s ease;
 }
 
+/* Relleno amarillo: cubre también el borde y se distingue en pies claros y oscuros. */
 a.devleck-firma.devleck-firma::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  top: calc(-1 * var(--devleck-borde, 0px));
+  right: calc(-1 * var(--devleck-borde, 0px));
+  bottom: calc(-1 * var(--devleck-borde, 0px));
+  left: calc(-1 * var(--devleck-borde, 0px));
   width: auto;
   height: auto;
   border-radius: inherit;
-  background: #050505;
+  background: #efff00;
+  box-shadow: 0 0 0 1px #050505;
   opacity: 0;
   transform: none;
   transition: opacity 0.2s ease;
@@ -342,7 +360,8 @@ a.devleck-firma.devleck-firma::after {
 /* Solo con puntero real: en táctil el hover se queda pegado tras tocar. */
 @media (hover: hover) {
   a.devleck-firma.devleck-firma:hover {
-    color: #efff00;
+    color: #050505;
+    text-decoration: none;
   }
   a.devleck-firma.devleck-firma:hover::before {
     opacity: 1;
@@ -350,7 +369,8 @@ a.devleck-firma.devleck-firma::after {
 }
 
 a.devleck-firma.devleck-firma:active {
-  color: #efff00;
+  color: #050505;
+  text-decoration: none;
 }
 a.devleck-firma.devleck-firma:active::before {
   opacity: 1;
@@ -358,10 +378,11 @@ a.devleck-firma.devleck-firma:active::before {
 
 /* Anillo amarillo con borde negro: se ve sobre fondos claros y oscuros. */
 a.devleck-firma.devleck-firma:focus-visible {
-  color: #efff00;
+  color: #050505;
+  text-decoration: none;
   outline: 2px solid #efff00;
-  outline-offset: 0;
-  box-shadow: 0 0 0 4px #050505;
+  outline-offset: var(--devleck-borde, 0px);
+  box-shadow: 0 0 0 calc(4px + var(--devleck-borde, 0px)) #050505;
 }
 a.devleck-firma.devleck-firma:focus-visible::before {
   opacity: 1;
@@ -377,8 +398,10 @@ a.devleck-firma.devleck-firma:focus-visible::before {
 }
 
 @media (forced-colors: active) {
-  a.devleck-firma.devleck-firma {
+  a.devleck-firma.devleck-firma,
+  a.devleck-firma.devleck-firma:visited {
     color: LinkText;
+    border-color: LinkText;
     box-shadow: none;
   }
   a.devleck-firma.devleck-firma::before {
@@ -387,13 +410,35 @@ a.devleck-firma.devleck-firma:focus-visible::before {
 }
 
 @media print {
-  a.devleck-firma.devleck-firma {
+  a.devleck-firma.devleck-firma,
+  a.devleck-firma.devleck-firma:visited {
     color: inherit;
+    background: none;
+    box-shadow: none;
   }
   a.devleck-firma.devleck-firma::before {
     display: none;
   }
 }
+/* devleck-huella:fin base */
+
+/* devleck-huella:inicio sitio */
+[data-devleck="huella"] {
+  --devleck-acento: var(--ink);
+  --devleck-tamano: 1.2em;
+  --devleck-peso: 800;
+  --devleck-subrayado: none;
+  --devleck-borde: 2px;
+  --devleck-borde-color: var(--ink);
+  --devleck-radio: 0;
+  --devleck-fondo: var(--lime);
+  --devleck-sombra: 4px 4px 0 var(--violet);
+  --devleck-aire: 0.2em 0.6em;
+  --devleck-junto: 0.3em;
+  --devleck-base: 100%;
+  --devleck-margen: 0.5rem 0 0;
+}
+/* devleck-huella:fin sitio */
 
 /* ---------- cursor de plano (solo punteros finos) ---------- */
 .cursor { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; display: none; mix-blend-mode: difference; color: #fff; }

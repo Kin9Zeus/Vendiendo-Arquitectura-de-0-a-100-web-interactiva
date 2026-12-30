@@ -266,6 +266,7 @@ La tienda necesita un **volumen** montado en el servicio para guardar los pedido
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **2.2.3** | Dic 2026 | La firma «Desarrollado por Devleck» pasa a tener línea propia en el pie, como etiqueta lima con sombra violeta, igual que los botones del sitio. |
 | **2.2.2** | Dic 2026 | Herramientas de compilación actualizadas por avisos de seguridad: Astro 7.4.14, Vite 8.4.0 y semver 7.8.6. Ninguna dependencia de producción estaba afectada. |
 | **2.2.1** | Dic 2026 | Firma «Desarrollado por Devleck» en el pie de todas las páginas públicas, con la autoría en los metadatos. |
 | **2.2.0** | Dic 2026 | Preventa en línea en `/preventa`: 50 ejemplares firmados y dedicados con pago por Mercado Pago, datos de envío solo después del pago confirmado, pedidos cifrados, correos, panel de ventas, condiciones según la Ley 1480 y canal de PQR. Migas de pan, páginas propias para cada código de error, textos legales actualizados y simulador local de pagos. |
